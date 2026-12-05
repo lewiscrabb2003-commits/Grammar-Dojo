@@ -317,6 +317,11 @@ input.ans{font-size:30px;flex:1;min-width:200px;max-width:420px}
 .tile.myth{background:linear-gradient(140deg,#fff6d6,#f3e8ff 55%,#e0f2ff);box-shadow:0 4px 0 var(--ink),0 0 0 3px #f3b419 inset}
 .tile.myth .art{background:radial-gradient(circle at 50% 40%,#fff 0,#f3e8ff 70%)}
 .mythtag{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:1;background:linear-gradient(90deg,#b197fc,#ff9ecf,#ffd43b);color:#2a1b12;font:800 12px 'Baloo 2',system-ui,sans-serif;padding:0 8px;border:2px solid var(--ink);border-radius:99px;white-space:nowrap}
+/* ===== worn feedback ===== */
+.btn.worn{background:var(--good);color:#fff;cursor:default}
+.btn.worn svg{width:22px;height:22px}
+.btn.pop{animation:wornpop .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes wornpop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:none}}
 /* ===== unlock celebration ===== */
 .unlockm{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#5b2a86 0,#24103f 55%,#120a24 100%);animation:fadein .3s}
 .rays{position:absolute;left:50%;top:45%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(from 0deg,#ffd75e26 0 9deg,#0000 9deg 18deg);animation:spin 24s linear infinite;pointer-events:none}
@@ -1276,7 +1281,8 @@ function vWard(shop){const p=P();
  if(shop&&!DB.set.shop)return head+`<div class="card closed">${IC.lock}<h2>The shop is closed</h2><p>Keep training to earn coins!</p></div>`;
  let pc=p.char,pw={...p.wear},info;
  if(shop&&S.sel){if(isC(S.sel))pc=S.sel.slice(2);else pw[ITM[S.sel].sl]=S.sel;const own=owns(S.sel),pr=priceOf(S.sel);
-  info=`<h3>${esc(nameOf(S.sel))}</h3>${own?`<button class="btn big" data-a="wear" data-v="${S.sel}">Wear it</button>`:`<div class="row cen"><button class="btn red big" data-a="buy" data-v="${S.sel}"${p.coins<pr?' disabled':''}>${IC.coin}${nf(pr)}</button><button class="ibtn wish${p.goal===S.sel?' on':''}" data-a="goal" data-v="${S.sel}" aria-label="Save up for it" aria-pressed="${p.goal===S.sel}">${IC.heart}</button></div>${p.coins<pr?`<small class="need2">${nf(pr-p.coins)} more coins</small>`:''}`}`}
+  const worn=isC(S.sel)?p.char===S.sel.slice(2):p.wear[ITM[S.sel].sl]===S.sel;
+  info=`<h3>${esc(nameOf(S.sel))}</h3>${own?(worn?`<button class="btn big worn${S.jw===S.sel?' pop':''}" aria-disabled="true" tabindex="-1">${IC.check}${isC(S.sel)?'Your ninja':'Wearing'}</button>`:`<button class="btn big" data-a="wear" data-v="${S.sel}">${IC.hanger}${isC(S.sel)?'Play as '+esc(CHM[S.sel.slice(2)].n.split(' ')[0]):'Wear it'}</button>`):`<div class="row cen"><button class="btn red big" data-a="buy" data-v="${S.sel}"${p.coins<pr?' disabled':''}>${IC.coin}${nf(pr)}</button><button class="ibtn wish${p.goal===S.sel?' on':''}" data-a="goal" data-v="${S.sel}" aria-label="Save up for it" aria-pressed="${p.goal===S.sel}">${IC.heart}</button></div>${p.coins<pr?`<small class="need2">${nf(pr-p.coins)} more coins</small>`:''}`}`}
  else info=`<h3>${esc(CHM[p.char].n)}</h3>`;
  const tabs=shop?[...(SEAI().length?[['sea',SEAN()]]:[]),['deal','Deals'],...TABS]:TABS;if(!tabs.some(t=>t[0]===S.tab))S.tab=tabs[0][0];
  return head+`<div class="wgrid2"><div class="card wprev2"><div class="bigstage">${hero(pc,pw,{cls:'bob'})}</div><div class="pinfo">${info}</div></div><div>
@@ -1399,7 +1405,7 @@ function act(a,v,el){const p=P();
  case 'tab':S.tab=v;render();break;
  case 'sel':S.sel=v;sfx('click');render();break;
  case 'wear':{if(!owns(v)){const it=isC(v)?CHM[v.slice(2)]:ITM[v];toast(isC(v)?(it.only?`Finish every Year ${it.yr} topic to unlock ${it.n}`:it.yr?`Finish Year ${it.yr}, or buy ${it.n} in the shop`:`Buy ${it.n} in the shop for ${nf(it.p)} coins`):it.tr?it.tr+' to unlock this!':`Buy this in the shop for ${it.p} coins`);break}
-  if(isC(v))p.char=v.slice(2);else{const sl=ITM[v].sl;p.wear[sl]=sl!=='belt'&&sl!=='gi'&&p.wear[sl]===v?'':v}sfx('click');save();render();break}
+  let on=true;if(isC(v))p.char=v.slice(2);else{const sl=ITM[v].sl;on=!(sl!=='belt'&&sl!=='gi'&&p.wear[sl]===v);p.wear[sl]=on?v:''}S.jw=on?v:'';sfx(on?'buy':'click');save();render();toast(on?(isC(v)?'You are now '+CHM[v.slice(2)].n+'!':'Now wearing: '+ITM[v].n):'Taken off: '+ITM[v].n);setTimeout(()=>{S.jw=''},900);break}
  case 'buy':{if(owns(v)||!DB.set.shop)break;const pr=priceOf(v);if(p.coins<pr){toast(`You need ${pr-p.coins} more coins`);break}p.coins-=pr;if(isC(v)){p.chars.push(v.slice(2));p.char=v.slice(2)}else{p.own.push(v);p.wear[ITM[v].sl]=v}if(p.goal===v)p.goal='';save();sfx('buy');confetti();if(isC(v))celebrate([v],350);else toast('You got '+nameOf(v)+'!');render();break}
  case 'goal':p.goal=p.goal===v?'':v;save();toast(p.goal?'Goal pinned – it shows in your dojo':'Goal removed');render();break;
  case 'fs':toggleFS();break;
@@ -1413,7 +1419,7 @@ function act(a,v,el){const p=P();
  case 'del':if(S.arm!=='d'+v){S.arm='d'+v}else{DB.profiles=DB.profiles.filter(q=>q.id!==v);if(DB.cur===v){DB.cur=null;S.scr='profiles'}S.arm='';save();render()}renderModal();break;
  case 'rail':{const t=el&&el.closest('.rail').querySelector('.rtrack');if(t)t.scrollBy({left:+v*Math.max(260,t.clientWidth*.8),behavior:'smooth'});break}
  case 'unext':S.cq&&S.cq.shift();if(S.cq&&S.cq.length){renderModal();sfx('cup')}else{S.modal='';renderModal()}break;
- case 'uwear':{if(isC(v))p.char=v.slice(2);else p.wear[ITM[v].sl]=v;save();bar.innerHTML=vBar();toast('Looking great!');sfx('buy');act('unext','');if(!S.modal)render();break}
+ case 'uwear':{if(isC(v))p.char=v.slice(2);else p.wear[ITM[v].sl]=v;save();bar.innerHTML=vBar();sfx('buy');const b=el;if(b){b.classList.add('worn','pop');b.removeAttribute('data-a');b.innerHTML=IC.check+(isC(v)?'Your ninja!':'Wearing it!')}setTimeout(()=>{act('unext','');if(!S.modal)render()},850);break}
  case 'close':case 'bg':S.modal='';S.arm='';renderModal();break;
  }}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='bg'&&e.target!==b)return;act(b.dataset.a,b.dataset.v||'',b)});
