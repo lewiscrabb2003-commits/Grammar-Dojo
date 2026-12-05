@@ -1212,7 +1212,7 @@ const isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function toggleFS(){const d=document,el=d.documentElement;try{if(isFS()){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)throw 0;const r=f.call(el);if(r&&r.catch)r.catch(()=>toast('Full screen is blocked here. Open the game in its own tab, or press F11.'))}}catch(e){toast('Full screen is blocked here. Open the game in its own tab, or press F11.')}}
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{bar.innerHTML=vBar()}));
 function vBar(){const p=P(),inG=p&&S.scr!=='profiles';
- return `<button class="logo" data-a="${inG?'home':'profiles'}">${IC.logo}<span class="lt">Grammar Dojo</span></button>${inG?`<span class="coins" aria-label="${p.coins} coins">${IC.coin}<b>${nf(p.coins)}</b></span><button class="chip-me" data-a="profiles" aria-label="Switch player (now ${esc(p.name)})">${hero(p.char,p.wear,{head:1})}<span>${esc(p.name)}</span></button>`:''}<button class="ibtn" data-a="fs" aria-label="${isFS()?'Exit full screen':'Full screen'}" aria-pressed="${isFS()}">${isFS()?IC.fsx:IC.fs}</button><button class="ibtn" data-a="music" aria-label="Music" aria-pressed="${DB.set.music}">${DB.set.music?IC.note:IC.noteOff}</button><button class="ibtn" data-a="settings" aria-label="Settings">${IC.gear}</button>`}
+ return `<button class="logo" data-a="${inG?'home':'profiles'}">${IC.logo}<span class="lt">Grammar Dojo</span></button>${inG?`<span class="coins" aria-label="${p.coins} coins">${IC.coin}<b>${nf(p.coins)}</b></span><button class="ibtn shopb" data-a="shop" aria-label="Shop">${IC.bag}</button><button class="chip-me" data-a="profiles" aria-label="Switch player (now ${esc(p.name)})">${hero(p.char,p.wear,{head:1})}<span>${esc(p.name)}</span></button>`:''}<button class="ibtn" data-a="fs" aria-label="${isFS()?'Exit full screen':'Full screen'}" aria-pressed="${isFS()}">${isFS()?IC.fsx:IC.fs}</button><button class="ibtn" data-a="music" aria-label="Music" aria-pressed="${DB.set.music}">${DB.set.music?IC.note:IC.noteOff}</button><button class="ibtn" data-a="settings" aria-label="Settings">${IC.gear}</button>`}
 function vProfiles(){
  const demo=[['fox',{hat:'hb_blue',belt:'b_orange'}],['panda',{hat:'hb_red',belt:'b_black',neck:'cape_r'}],['owl',{hat:'beanie',belt:'b_green',eyes:'round_g'}]];
  return `<section class="intro"><div><h1>Grammar Dojo</h1><p class="lead">Grammar, punctuation and spelling training for Years 1 to 6.</p></div><div class="trio">${demo.map(([c,w],i)=>hero(c,w,{cls:'bob',style:`animation-delay:${i*.35}s`})).join('')}</div></section>
@@ -1383,7 +1383,7 @@ function finishCh(){const Q=S.Q;if(!Q||Q.mode!=='ch'||Q.over)return;Q.over=true;
 function act(a,v,el){const p=P();
  switch(a){
  case 'profiles':go('profiles');break;
- case 'pick':DB.cur=v;save();sfx('click');go('home');break;
+ case 'pick':DB.cur=v;save();sfx('click');if(S.toShop){S.toShop=false;act('shop','');break}go('home');break;
  case 'newp':S.modal='newp';renderModal();break;
  case 'home':go('home');break;
  case 'ks':S.ks=+v;render();break;
@@ -1422,10 +1422,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal){if(S.modal
 document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.s;if(!k)return;DB.set[k]=e.target.checked;save();if(k==='music')DB.set.music?startMusic():stopMusic();if(k==='big'||k==='dys'||k==='shop'||k==='all'||k==='obj'){const m=S.modal;S.modal='';render();S.modal=m;renderModal()}else bar.innerHTML=vBar()});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;
  if(f==='chk')chkTyped();
- if(f==='mkp'){const n=$('#pname').value.trim().slice(0,16);if(!n)return;const np=newProfile(n);DB.profiles.push(np);DB.cur=np.id;save();S.modal='';sfx('buy');go('home');toast('Welcome to the dojo, '+n+'!')}
+ if(f==='mkp'){const n=$('#pname').value.trim().slice(0,16);if(!n)return;const np=newProfile(n);DB.profiles.push(np);DB.cur=np.id;save();S.modal='';sfx('buy');if(S.toShop){S.toShop=false;act('shop','')}else go('home');toast('Welcome to the dojo, '+n+'!')}
  if(f==='newpin'){const v=$('#np').value;if(/^\d{4}$/.test(v)){DB.set.pin=v;save();toast('PIN changed');$('#np').value=''}else toast('The PIN needs 4 numbers')}});
 if('speechSynthesis' in window)try{speechSynthesis.getVoices()}catch(e){}
+S.toShop=location.hash==='#shop';
 render();
+if(S.toShop&&P()){S.toShop=false;act('shop','')}
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))}</script>
