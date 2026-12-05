@@ -1464,7 +1464,7 @@ function reportCSV(){const rows=[['Player','Year','Topic','Cup','Answered','Righ
  return rows.map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
 
 /* ================= TEACHER SIGN-IN (Supabase Auth) ================= */
-const AUTH={url:'',key:'',domain:''};
+const AUTH={url:'https://qlidhyspdxzgyuvyteif.supabase.co',key:'sb_publishable_qoHKzuE0EjwrKJ9lKkfWUg_WobYTCu6',domain:'luddenham.kent.sch.uk'};
 const authOn=()=>!!(AUTH.url&&AUTH.key);
 const SK='gdTeacher';let SESS=null;
 function loadSess(){try{SESS=JSON.parse(localStorage.getItem(SK)||sessionStorage.getItem(SK)||'null')}catch(e){SESS=null}return SESS}
