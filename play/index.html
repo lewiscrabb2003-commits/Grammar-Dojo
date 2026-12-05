@@ -1481,6 +1481,7 @@ function authErr(e,mode){const m=String(e&&e.message||'');if(!e||!e.status)retur
  if(/database error|school email/i.test(m))return 'Only '+('@'+dom())+' email addresses can make a teacher account.';
  if(/already registered|user_already_exists/i.test(m+e.code))return 'There is already an account for that email. Try signing in.';
  if(/password/i.test(m)&&mode!=='in')return 'Choose a stronger password – at least 8 characters.';
+ if(/not authori[sz]ed|email_address_not_authorized|sending.*email|smtp/i.test(m+e.code))return 'Sign-up emails are not switched on yet. Ask the person who runs Grammar Dojo at your school to add your account.';
  if(e.status===429)return 'Too many tries. Please wait a few minutes and try again.';return m}
 async function teacherOK(){if(!authOn())return true;loadSess();if(!SESS||!SESS.rt)return false;if(Date.now()<SESS.exp-60000)return okDomain(SESS.email);
  try{const d=await sb('token?grant_type=refresh_token',{refresh_token:SESS.rt});saveSess(mkSess(d,SESS.rem,SESS.email));return okDomain(SESS.email)}catch(e){if(e.status){saveSess(null);return false}return 'offline'}}
