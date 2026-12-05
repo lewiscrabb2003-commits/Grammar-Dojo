@@ -167,6 +167,14 @@ input.ans{font:600 26px Lexend,system-ui,sans-serif;padding:10px 14px;border:3px
 .feat.xmas{background:#e6f4ea;border-color:#1f6f3a;box-shadow:0 5px 0 #1f6f3a}.feat.xmas h3{color:#1f6f3a}
 s{color:var(--soft)}
 /* modal & misc */
+.tip{flex-basis:100%;display:flex;gap:8px;align-items:flex-start;margin:4px 0 0;font:600 17px/1.35 Lexend,system-ui,sans-serif;background:#fff8d6;border:2px dashed #c98d00;border-radius:12px;padding:8px 10px}.tip svg{flex:none;margin-top:1px}
+.flagb{margin-left:auto;opacity:.55}.flagb:hover,.flagb:focus-visible{opacity:1}.flagb.done{opacity:1;color:var(--good)}
+.fixcard{display:flex;gap:10px;align-items:center;text-align:left;background:#e7f5ff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px;cursor:pointer;font:inherit;color:inherit;box-shadow:0 4px 0 var(--ink)}.fixcard:hover{transform:translateY(-2px)}.fixcard b{display:block;font:800 19px 'Baloo 2',system-ui,sans-serif}.fixcard small{color:var(--soft)}
+.codebox{width:100%;font:600 14px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:3px solid var(--ink);border-radius:12px;word-break:break-all;margin:6px 0 10px;resize:vertical}
+.cupc{white-space:nowrap}.cupc span{display:inline-flex;align-items:center;gap:1px;margin-right:6px;font-weight:700}
+.tscroll{overflow-x:auto;margin:8px 0 14px}.rep{border-collapse:collapse;width:100%;font-size:15px}.rep th,.rep td{border-bottom:2px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.rep thead th{font:800 15px 'Baloo 2',system-ui,sans-serif}.rep .chip{font-size:13px;margin:2px 0}
+.flagi{display:grid;gap:4px;padding:8px 10px;border:2px solid var(--line);border-radius:12px}.flagi small{color:var(--soft)}.flagi .btn{justify-self:start}
+label.btn{cursor:pointer}
 .modal{position:fixed;inset:0;background:#2a1b12aa;display:grid;place-items:center;z-index:40;padding:16px}
 .modal .card{width:min(560px,100%);max-height:90vh;overflow:auto}
 .tg{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:2px solid var(--line);font-weight:600;cursor:pointer}
@@ -895,8 +903,22 @@ function buildRound(tid,lvl){const t=TM[tid],p=P(),key=tid+lvl;p.seen=p.seen||{}
  const cand=[...t.q[lvl]],g=GEN[tid]&&GEN[tid][lvl];if(g)for(let i=0;i<60;i++){try{const q=g();if(q&&q[2]!=null)cand.push(q)}catch(e){}}
  const u=new Map();cand.forEach(q=>{const k=qKey(q);if(!u.has(k))u.set(k,q)});
  const all=shuffle([...u.entries()]),fresh=all.filter(([k])=>!seen.has(k)),old=all.filter(([k])=>seen.has(k));
- const pickd=fresh.concat(old).slice(0,5);p.seen[key]=[...(p.seen[key]||[]),...pickd.map(x=>x[0])].slice(-80);return pickd.map(x=>x[1])}
-function chQ(yr){const ts=Y.find(v=>v.y===yr).t.filter(t=>t.s!=='Spelling');for(let i=0;i<12;i++){const t=pk(ts),l=pk([0,1,2]);let q;try{q=GEN[t.id]&&Math.random()<.75?GEN[t.id][l]():pk(t.q[l])}catch(e){q=pk(t.q[l])}if(q&&q[0]!=='s')return q}return ['m','Which word is a noun?',['table','run','happy'],0]}
+ let pickd=fresh.concat(old).slice(0,5);p.seen[key]=[...(p.seen[key]||[]),...pickd.map(x=>x[0])].slice(-80);
+ const ms=(p.miss||[]).filter(x=>x.tid===tid&&x.l===lvl&&!pickd.some(y=>y[0]===x.k)).slice(-2);
+ ms.forEach((x,i)=>{pickd[pickd.length-1-i]=[x.k,x.q]});pickd=[pickd[0],...shuffle(pickd.slice(1))];
+ return pickd.map(x=>x[1])}
+function qMeta(){const Q=S.Q;if(!Q)return null;if(Q.mode==='lvl')return {tid:Q.tid,l:Q.lvl};return Q.meta?Q.meta[Q.i]:null}
+function record(ok){const p=P(),m=qMeta(),q=S.Q.list[S.Q.i];if(!p||!m||!m.tid)return;p.st=p.st||{};const s=p.st[m.tid]||(p.st[m.tid]=[0,0]);s[ok?0:1]++;
+ p.miss=p.miss||[];const k=qKey(q),ix=p.miss.findIndex(x=>x.k===k);
+ if(ok){if(ix>=0){p.miss.splice(ix,1);S.Q.fixed=(S.Q.fixed||0)+1}}
+ else{if(ix<0)p.miss.push({k,q,tid:m.tid,l:m.l});if(p.miss.length>40)p.miss.splice(0,p.miss.length-40)}}
+function startFix(){const p=P(),ms=shuffle((p.miss||[]).slice()).slice(0,5);if(!ms.length){go('home');return}
+ stopTimers();S.Q={mode:'fix',list:ms.map(x=>x.q),meta:ms.map(x=>({tid:x.tid,l:x.l})),i:0,right:0,bonus:0,res:[]};newCur();S.scr='quiz';swap(()=>{render();window.scrollTo(0,0)})}
+function finishFix(){const Q=S.Q,p=P();stopTimers();const lines=[['fixed ×3',Q.right*3]];let total=Q.right*3;if(Q.bonus){lines.push(['streak',Q.bonus]);total+=Q.bonus}
+ total+=addDaily(p,lines);p.coins+=total;const unl=checkUnlocks();save();const left=(p.miss||[]).length;
+ S.R={fix:true,right:Q.right,n:Q.list.length,lines,total,unl,good:Q.right>=Math.ceil(Q.list.length/2),title:Q.right===Q.list.length?'All fixed!':Q.right?'Getting there!':'Keep practising!',msg:left?`${left} tricky question${left>1?'s':''} still to fix`:'No tricky questions left – brilliant!',left};
+ go('result');sfx(unl.length?'cup':'coin');if(Q.right===Q.list.length||unl.length)confetti();celebrate(unl)}
+function chQ(yr){const ts=Y.find(v=>v.y===yr).t.filter(t=>t.s!=='Spelling');for(let i=0;i<12;i++){const t=pk(ts),l=pk([0,1,2]);chQ.last={tid:t.id,l};let q;try{q=GEN[t.id]&&Math.random()<.75?GEN[t.id][l]():pk(t.q[l])}catch(e){q=pk(t.q[l])}if(q&&q[0]!=='s')return q}return ['m','Which word is a noun?',['table','run','happy'],0]}
 
 /* ================= CHARACTERS & ITEMS ================= */
 const CHARS=[{id:'panda',n:'Pip the Panda',p:0},{id:'fox',n:'Fizz the Fox',p:400,yr:1},{id:'owl',n:'Hoot the Owl',p:500,yr:2},{id:'frog',n:'Hopper the Frog',p:600,yr:3},{id:'tiger',n:'Tara the Tiger',p:700,yr:4},{id:'penguin',n:'Pebble the Penguin',p:800,yr:5},{id:'dragon',n:'Dash the Dragon',yr:6,only:1}];
@@ -1129,6 +1151,7 @@ function gid(c){const k='gn'+hx(c).map(v=>v.toString(16).padStart(2,'0')).join('
 const shade=str=>str.replace(/<(ellipse|circle|path|rect|polygon)\b[^>]*>/g,t=>/stroke="none"/.test(t)?t:t.replace(/fill="(#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?)"/,(m,c)=>{const l=c.toLowerCase();return l===INK||l==='#000'||l==='#1b1b1b'?m:`fill="url(#${gid(c)})"`}));
 const HKEEP=['headphones','bow'];
 const HSC={gingerbread:1.75,snowball:1.5,cocoa:1.5,present:1.5,icecream:1.45,book:1.45,trophy:1.35,cracker:1.4,lolly:1.3,wand:1.3,pencil:1.3,brush:1.3,candycane:1.3,flag:1.15,balloon:1.05,umbrella:1.1,staff:1};
+const TIP={"y1a": "A sentence starts with a capital letter and ends with a full stop. Names, days of the week and I always get a capital letter too.", "y1b": "A question asks something and ends with ?. Something said loudly or with surprise ends with !.", "y1c": "Most words just add -s to make more than one. Words ending in s, x, z, ch or sh add -es: bus → buses.", "y1d": "-ing, -ed, -er and -est go on the end of a word. un- goes on the front and means 'not': unkind.", "y1n": "A noun is a person, place, animal or thing. Can you put 'a' or 'the' in front of it? Then it's probably a noun.", "y1v": "A verb is a doing or being word. Can you do it? Run, jump, eat – they're all verbs.", "y1j": "An adjective describes a noun. It tells you what something is like: big, red, fluffy.", "y1s": "Say the word slowly, look at the tricky part, then cover it and try again.", "y2a": "Statements tell you something. Questions ask (?). Commands tell someone to do something. Exclamations start with 'What' or 'How' and end with !.", "y2n": "A noun names a person, place, animal or thing. Proper nouns, like London or Sam, start with a capital letter.", "y2v": "A verb is a doing or being word. Try putting 'I' or 'they' in front: I swim, they shout.", "y2j": "An adjective describes a noun. Expanded noun phrases add adjectives: the tall, green tree.", "y2r": "An adverb tells you how, when or where a verb happens. Lots of them end in -ly: quickly, softly.", "y2b": "Noun = thing. Verb = doing. Adjective = describes a noun. Adverb = describes a verb.", "y2c": "Present tense is happening now: I play. Past tense has already happened: I played.", "y2d": "An apostrophe shows a missing letter (can't = can not) or that something belongs to someone (Sam's bag). Commas separate things in a list.", "y2s": "Say the word slowly, look at the tricky part, then cover it and try again.", "y3a": "A preposition shows where or when something is: under the table, after lunch.", "y3b": "A conjunction joins ideas: and, but, or, because, when, if, so.", "y3c": "Use 'an' before a vowel sound (an apple, an hour) and 'a' before other sounds (a dog). Word families share the same root word.", "y3d": "Inverted commas go around the exact words someone says. The punctuation goes inside them: \"Help!\" shouted Ben.", "y3n": "A noun names a person, place, thing or idea. Collective nouns name a group: a flock of birds.", "y3v": "A verb is a doing or being word. The present perfect uses has or have: She has finished.", "y3j": "An adjective describes a noun. Comparatives compare two (bigger), superlatives compare more (biggest).", "y3r": "Adverbs tell you how, when, where or how often something happens.", "y3s": "Look for the tricky part of the word, then cover it and try again.", "y4a": "A fronted adverbial comes at the start of a sentence and tells you when, where or how. Put a comma after it: Later that day, we left.", "y4b": "In Standard English we say 'we were' not 'we was', and 'I did' not 'I done'.", "y4c": "One owner: the dog's bone. Plural owners ending in s: the dogs' bones – the apostrophe goes after the s.", "y4d": "Pronouns replace nouns (he, she, it, they). Determiners come before nouns (the, a, some, those).", "y4n": "A noun phrase is a group of words built around a noun: the old wooden boat with a red sail.", "y4v": "A verb is a doing or being word. Check the tense: is it happening now, did it happen, or will it happen?", "y4j": "An adjective describes a noun. Choose precise adjectives: 'enormous' says more than 'big'.", "y4r": "An adverbial tells you how, when, where or how often. It can be one word or a phrase: in the morning.", "y4s": "Look for the tricky part of the word, then cover it and try again.", "y5a": "A relative clause adds information about a noun. It starts with who, which, where, when, whose or that.", "y5b": "Modal verbs show how likely something is: might and could = maybe, will and must = definitely.", "y5c": "Parenthesis adds extra information. Use brackets, dashes or commas around it. The sentence still makes sense without it.", "y5d": "Prefixes like re-, dis- and mis- change meaning. Suffixes like -ate, -ise and -ify turn words into verbs.", "y5n": "A noun names a person, place, thing or idea. Abstract nouns are ideas you can't touch: bravery, joy.", "y5v": "A verb is a doing or being word. Modal verbs (can, might, should) go with a main verb.", "y5j": "An adjective describes a noun. Some adjectives are made from other words: fame → famous.", "y5r": "Adverbs and adverbials show how, when, where or how likely: perhaps, surely, later.", "y5s": "Look for the tricky part of the word, then cover it and try again.", "y6a": "Active: the subject does the action (The cat chased the mouse). Passive: the action is done to the subject (The mouse was chased by the cat).", "y6b": "Formal language suits serious writing. The subjunctive is used for wishes or demands: If I were you…", "y6c": "Synonyms mean the same or nearly the same. Antonyms mean the opposite.", "y6d": "A semicolon joins two linked sentences. A colon introduces a list or explanation. A hyphen joins words: man-eating.", "y6n": "The subject does the verb. The object has the verb done to it: The dog (subject) chased the ball (object).", "y6v": "A verb is a doing or being word. Check the tense and whether it is active or passive.", "y6j": "An adjective describes a noun. Check whether it is comparing (-er, more) or the most (-est, most).", "y6r": "Adverbs and adverbials link ideas across a text: however, meanwhile, as a result.", "y6s": "Look for the tricky part of the word, then cover it and try again."};
 function hero(cid,w,o={}){
  const A=AN[cid]||AN.panda;w=w||{};const bc=(ITM[w.belt]||ITM.b_white).c,gc=(ITM[w.gi]||ITM.gi_white).c;
  const nk=w.neck&&NECK[w.neck]?NECK[w.neck]():['',''];const [a,b]=A.ex||[82,118],ey=A.ey||88;
@@ -1156,13 +1179,17 @@ Object.assign(IC,{
  hanger:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7a2 2 0 1 1 2-2c0 1-2 1.5-2 3v1"/><path d="M12 9L2.5 16.5a1 1 0 0 0 .6 1.8h17.8a1 1 0 0 0 .6-1.8z"/></svg>',
  bag:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
  check:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L19 7"/></svg>',
+ flag:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5" fill="currentColor" fill-opacity=".25"/></svg>',
+ bulb:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2a1b12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z" fill="#ffd43b"/></svg>',
+ fix:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+ move:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
  heart:'<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7-4.5-9.2-9.1A5.2 5.2 0 0 1 12 6.6a5.2 5.2 0 0 1 9.2 5.3C19 16.5 12 21 12 21z"/></svg>'});
 IC.noteOff=IC.note.replace('</svg>','<path d="M3 3l18 18" stroke="#d23a2c" stroke-width="3"/></svg>');
 
 /* ================= SAVE DATA ================= */
-const DEF={music:true,sfx:true,read:false,big:false,dys:false,shop:true,pin:'1234',all:false,obj:false};
-let DB={profiles:[],cur:null,set:{...DEF}};
-try{const d=JSON.parse(localStorage.getItem('grammarNinjas1')||'null');if(d&&Array.isArray(d.profiles)){DB.profiles=d.profiles;DB.cur=d.cur;DB.set={...DEF,...(d.set||{})}}}catch(e){}
+const DEF={rks1:true,music:true,sfx:true,read:false,big:false,dys:false,shop:true,pin:'1234',all:false,obj:false};
+let DB={profiles:[],cur:null,set:{...DEF},flags:[]};
+try{const d=JSON.parse(localStorage.getItem('grammarNinjas1')||'null');if(d&&Array.isArray(d.profiles)){DB.profiles=d.profiles;DB.cur=d.cur;DB.set={...DEF,...(d.set||{})};DB.flags=Array.isArray(d.flags)?d.flags:[]}}catch(e){}
 DB.profiles.forEach(p=>{p.wear=Object.assign({hat:'',eyes:'',neck:'',belt:'b_white',gi:'gi_white',held:'',pet:'',bg:'bg_dojo'},p.wear||{});['gi_white','bg_dojo','b_white','hb_red'].forEach(i=>{if(!p.own.includes(i))p.own.push(i)})});
 const save=()=>{try{localStorage.setItem('grammarNinjas1',JSON.stringify(DB))}catch(e){}};
 const P=()=>DB.profiles.find(p=>p.id===DB.cur);
@@ -1175,12 +1202,18 @@ const hz=n=>440*2**((n-69)/12);
 function tone(f,t,d,type,vol,dest){const c=AU.c,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.05)}
 const MEL=[76,0,79,0,81,79,76,0,72,0,76,0,74,0,72,69,72,0,74,76,0,79,0,76,74,0,79,0,76,74,0,0,79,0,81,84,0,81,79,0,76,0,79,0,76,74,72,0,69,0,72,0,74,76,0,79,74,0,72,0,71,0,0,0];
 const CHD=[[48,55,64],[45,52,60],[41,48,57],[43,50,59]],STEP=60/96/2;
-function musicTick(){const c=AU.c;while(AU.nx<c.currentTime+.3){const s=AU.st%64,t=AU.nx,n=MEL[s],ch=CHD[(s>>3)%4];
+const TRK=[{m:MEL,c:CHD,v:.07},
+ {m:[72,0,76,0,79,0,76,0,74,0,77,0,81,0,77,0,76,0,79,0,84,0,79,0,74,0,71,0,74,0,79,0],c:[[48,55,64],[50,57,65],[48,55,64],[43,50,59]],v:.07},
+ {m:[69,0,0,72,0,0,76,0,74,0,0,72,0,0,69,0,67,0,0,71,0,0,74,0,72,0,0,71,0,0,67,0,65,0,0,69,0,0,72,0,71,0,0,69,0,0,65,0,64,0,0,67,0,0,71,0,69,0,0,0,0,0,0,0],c:[[45,52,60],[43,50,59],[41,48,57],[40,47,55]],v:.045}];
+AU.tk=0;AU.want=0;
+const trackFor=sc=>sc==='quiz'?2:(sc==='shop'||sc==='ward')?1:0;
+function setTrack(k){AU.want=k}
+function musicTick(){const c=AU.c;while(AU.nx<c.currentTime+.3){if(AU.want!==AU.tk&&AU.st%16===0){AU.tk=AU.want;AU.st=0;AU.m.gain.setTargetAtTime(TRK[AU.tk].v,c.currentTime,.8)}const T=TRK[AU.tk],s=AU.st%T.m.length,t=AU.nx,n=T.m[s],ch=T.c[(s>>3)%4];
  if(n)tone(hz(n),t,.5,'triangle',.45,AU.m);
  if(s%8===0){tone(hz(ch[0]),t,STEP*3.5,'sine',.5,AU.m);ch.forEach(x=>tone(hz(x+12),t,STEP*7.8,'sine',.1,AU.m))}
  if(s%8===4)tone(hz(ch[1]-12),t,STEP*3,'sine',.4,AU.m);
  AU.st++;AU.nx+=STEP}}
-function startMusic(){if(!DB.set.music||AU.on||document.hidden)return;const c=actx();if(!c)return;AU.on=true;AU.nx=c.currentTime+.15;AU.m.gain.cancelScheduledValues(c.currentTime);AU.m.gain.setTargetAtTime(.07,c.currentTime,.6);AU.iv=setInterval(musicTick,80)}
+function startMusic(){if(!DB.set.music||AU.on||document.hidden)return;const c=actx();if(!c)return;AU.on=true;AU.nx=c.currentTime+.15;AU.m.gain.cancelScheduledValues(c.currentTime);AU.tk=AU.want;AU.st=0;AU.m.gain.setTargetAtTime(TRK[AU.tk].v,c.currentTime,.6);AU.iv=setInterval(musicTick,80)}
 function stopMusic(){if(!AU.on)return;AU.on=false;clearInterval(AU.iv);AU.m.gain.cancelScheduledValues(AU.c.currentTime);AU.m.gain.setTargetAtTime(0,AU.c.currentTime,.08)}
 function sfx(n){if(!DB.set.sfx)return;const c=actx();if(!c)return;const t=c.currentTime+.01,d=AU.s;
  const S={good:()=>{tone(hz(76),t,.18,'triangle',.6,d);tone(hz(83),t+.09,.35,'triangle',.6,d)},bad:()=>{tone(hz(57),t,.2,'sine',.6,d);tone(hz(53),t+.13,.35,'sine',.6,d)},coin:()=>{tone(hz(88),t,.08,'square',.18,d);tone(hz(93),t+.07,.35,'square',.18,d)},tick:()=>tone(hz(81),t,.12,'triangle',.5,d),click:()=>tone(hz(84),t,.06,'triangle',.3,d),
@@ -1225,7 +1258,7 @@ function vProfiles(){
  const demo=[['fox',{hat:'hb_blue',belt:'b_orange'}],['panda',{hat:'hb_red',belt:'b_black',neck:'cape_r'}],['owl',{hat:'beanie',belt:'b_green',eyes:'round_g'}]];
  return `<section class="intro"><div><h1>Grammar Dojo</h1><p class="lead">Grammar, punctuation and spelling training for Years 1 to 6.</p></div><div class="trio">${demo.map(([c,w],i)=>hero(c,w,{cls:'bob',style:`animation-delay:${i*.35}s`})).join('')}</div></section>
  <div class="card"><h2>Who's training today?</h2><div class="plist">${DB.profiles.map((p,i)=>`<button style="--i:${i}" class="pbtn" data-a="pick" data-v="${p.id}">${hero(p.char,p.wear)}<span>${esc(p.name)}</span></button>`).join('')}<button class="pbtn add" data-a="newp"><span class="plus" aria-hidden="true">+</span><span>New ninja</span></button></div></div>
- <p><button class="link" data-a="teacher">Teacher area</button></p>`}
+ <p class="row cen"><button class="link" data-a="movein">Got a progress code?</button><button class="link" data-a="teacher">Teacher area</button></p>`}
 const SEAI=()=>IT.filter(i=>i.season&&i.p>0&&inSeason(i)).sort((a,b)=>a.p-b.p).map(i=>i.id);
 const SEAN=()=>({11:'Christmas',9:'Halloween',0:'Winter',5:'Summer',6:'Summer',7:'Summer'})[new Date().getMonth()]||'Seasonal';
 const DEALI='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="21" fill="#d23a2c" stroke="#2a1b12" stroke-width="3"/><text x="26" y="34" text-anchor="middle" font-family="Baloo 2,system-ui,sans-serif" font-weight="800" font-size="22" fill="#fff">%</text></svg>';
@@ -1245,13 +1278,13 @@ function vHome(){const p=P();
  const tile=y=>{const cs=y.t.map(t=>p.cups[t.id]||0),n=[1,2,3].map(l=>cs.filter(c=>c>=l).length),ch=CHARS.find(c=>c.yr===y.y),got=p.chars.includes(ch.id);
   return `<button class="ytile" style="--yc:${y.c};--i:${y.y-1}" data-a="year" data-v="${y.y}" aria-label="Year ${y.y}"><span class="ks">KS${y.ks}</span><span class="yn">Year ${y.y}</span>${beltSvg(BELTC[y.y])}<span class="cups3">${n.map((k,i)=>`<span>${cup(k?i+1:0,28)}<b>${k}</b></span>`).join('')}</span><span class="unlockc${got?' got':''}" title="${got?esc(ch.n):'Finish Year '+y.y+' to unlock '+esc(ch.n)}">${hero(ch.id,{},{head:1})}${got?'':`<span class="lk">${IC.lock}</span>`}</span></button>`};
  return `<div class="home2"><section class="stagecard"><div class="bigstage">${hero(p.char,p.wear,{cls:'bob'})}</div><h2>${esc(p.name)}</h2>
- <div class="row cen"><button class="btn" data-a="ward">${IC.hanger}Wardrobe</button><button class="btn red" data-a="shop">${IC.bag}Shop</button></div>${goalHTML(p)}${p.day!==today()?`<span class="daily">${IC.coin}+5 bonus today</span>`:''}</section>
+ <div class="row cen"><button class="btn" data-a="ward">${IC.hanger}Wardrobe</button><button class="btn red" data-a="shop">${IC.bag}Shop</button></div>${(p.miss||[]).length?`<button class="fixcard" data-a="fix">${IC.fix}<span><b>Fix-it practice</b><small>${p.miss.length} tricky question${p.miss.length>1?'s':''} to try again</small></span></button>`:''}${goalHTML(p)}${p.day!==today()?`<span class="daily">${IC.coin}+5 bonus today</span>`:''}</section>
  <section class="ygrid">${Y.map(tile).join('')}</section></div>`}
 function vYear(){const y=Y.find(v=>v.y===S.yr),p=P();
  return `<div class="yhead2"><button class="ibtn" data-a="home" aria-label="All years">${IC.back}</button><div class="ytitle">${beltSvg(BELTC[y.y])}<h1>Year ${y.y}</h1></div><button class="btn red chbtn" data-a="challenge">${IC.bolt}<span>60s Challenge</span><span class="best">Best ${p.hs['y'+y.y]||0}</span></button></div>
  <div class="tgrid">${y.t.map((t,ti)=>{const h=p.cups[t.id]||0,st={g:t.g||STR[t.s].g,c:t.c||STR[t.s].c};return `<article class="ttile" style="--sc:${st.c};--i:${ti}"><div class="tt-top"><span class="glyph" aria-hidden="true">${st.g}</span><div><span class="tag">${t.s}</span><h3>${esc(t.n)}</h3></div></div>${DB.set.obj?`<p class="obj">${esc(t.o)}</p>`:''}<div class="medals">${[0,1,2].map(l=>{const won=h>l,open=l===0||h>=l||DB.set.all;return `<button class="medal${won?' won':''}${open&&!won&&l===h?' next':''}" data-a="lvl" data-v="${t.id}:${l}"${open?'':' disabled'} aria-label="${LV[l]}${won?', cup won':''}${open?'':', locked'}">${cup(won?l+1:0,54)}${open?'':`<span class="lk">${IC.lock}</span>`}<span>${LV[l]}</span></button>`}).join('')}</div></article>`}).join('')}</div>`}
 function vQuiz(){const Q=S.Q,c=S.cur,q=Q.list[Q.i],p=P(),t=Q.mode==='lvl'?TM[Q.tid]:null;
- const top=Q.mode==='lvl'?`<div class="qtitle"><b>${esc(t.n)}</b><small>Year ${t.y} · ${LV[Q.lvl]}</small></div><div class="dots" id="dots">${dots()}</div>`:`<div class="qtitle"><b>Year ${Q.yr} Challenge</b></div><div class="chh"><div class="timer"><i id="tbar" style="width:${Math.max(0,(Q.end-Date.now())/600)}%"></i></div><b id="tleft">${Math.ceil(Math.max(0,Q.end-Date.now())/1000)}</b><span class="scorepill">${IC.bolt}<b id="csc">${Q.right}</b></span></div>`;
+ const mt=qMeta(),tq=mt&&TM[mt.tid];const top=Q.mode==='fix'?`<div class="qtitle"><b>Fix-it practice</b><small>${tq?esc(tq.n)+' · Year '+tq.y:''}</small></div><div class="dots" id="dots">${dots()}</div>`:Q.mode==='lvl'?`<div class="qtitle"><b>${esc(t.n)}</b><small>Year ${t.y} · ${LV[Q.lvl]}</small></div><div class="dots" id="dots">${dots()}</div>`:`<div class="qtitle"><b>Year ${Q.yr} Challenge</b></div><div class="chh"><div class="timer"><i id="tbar" style="width:${Math.max(0,(Q.end-Date.now())/600)}%"></i></div><b id="tleft">${Math.ceil(Math.max(0,Q.end-Date.now())/1000)}</b><span class="scorepill">${IC.bolt}<b id="csc">${Q.right}</b></span></div>`;
  let [pr,sn]=q[0]==='w'?[c.phase==='look'?'Look carefully…':'Now write it!','']:split(q[1]);
  if(q[0]==='t'||q[0]==='g')sn='';
  let body='';
@@ -1261,10 +1294,10 @@ function vQuiz(){const Q=S.Q,c=S.cur,q=Q.list[Q.i],p=P(),t=Q.mode==='lvl'?TM[Q.t
  else if(q[0]==='s'){const it=q[3];body=`<div class="sortnow">${c.si<it.length?`<span class="chip big">${esc(it[c.si][0])}</span>`:''}</div><div class="bins">${q[2].map((k,i)=>`<button class="bin" data-a="bin" data-v="${i}"${c.si>=it.length?' disabled':''}><b>${esc(k)}</b><span>${c.placed[i].map(x=>`<span class="chip${x.ok?'':' bad'}">${esc(x.w)}</span>`).join('')}</span></button>`).join('')}</div>`}
  else if(q[0]==='y')body=`<form class="tyf" data-f="chk"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button class="btn big">Check</button></form>`;
  else if(q[0]==='w')body=c.phase==='look'?`<div class="look">${esc(q[1])}</div><div class="lbar"><i id="lk"></i></div><div class="row"><button class="btn plain big" data-a="hear">${IC.spk} Hear it</button><button class="btn big" data-a="cover">Ready!</button></div>`:`<form class="tyf" data-f="chk"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word"><button class="btn big">Check</button><button type="button" class="btn plain big" data-a="hear" aria-label="Hear it">${IC.spk}</button></form>`;
- return `<div class="card qscreen"><div class="qtop2"><button class="ibtn" data-a="quit" aria-label="Stop">${IC.x}</button>${top}</div><div class="qbody"><aside class="qstage"><div class="bubble" id="bub">${esc(c.bub)}</div>${hero(p.char,p.wear,{cls:'bob',id:'qhero'})}</aside><section class="qmain" id="qa"><div class="prompt2"><span>${fmt(pr)}</span><button class="ibtn" data-a="read" aria-label="Read the question aloud">${IC.spk}</button></div>${sn?`<div class="sent2">${fmt(sn)}</div>`:''}${body}<div class="fb2" id="fb" aria-live="polite"></div></section></div></div>`}
+ return `<div class="card qscreen"><div class="qtop2"><button class="ibtn" data-a="quit" aria-label="Stop">${IC.x}</button>${top}<button class="ibtn flagb" data-a="flag" aria-label="Report a problem with this question" title="Something wrong with this question?">${IC.flag}</button></div><div class="qbody"><aside class="qstage"><div class="bubble" id="bub">${esc(c.bub)}</div>${hero(p.char,p.wear,{cls:'bob',id:'qhero'})}</aside><section class="qmain" id="qa"><div class="prompt2"><span>${fmt(pr)}</span><button class="ibtn" data-a="read" aria-label="Read the question aloud">${IC.spk}</button></div>${sn?`<div class="sent2">${fmt(sn)}</div>`:''}${body}<div class="fb2" id="fb" aria-live="polite"></div></section></div></div>`}
 const dots=()=>S.Q.list.map((_,i)=>`<i class="dot ${S.Q.res[i]===true?'ok':S.Q.res[i]===false?'no':i===S.Q.i?'now':''}"></i>`).join('');
 function vResult(){const R=S.R,p=P();
- const btns=R.ch?`<button class="btn red big" data-a="challenge">Play again</button><button class="btn plain big" data-a="year" data-v="${R.yr}">Year ${R.yr}</button>`:
+ const btns=R.fix?`${R.left?`<button class="btn red big" data-a="fix">${IC.fix}Fix more</button>`:''}<button class="btn${R.left?' plain':' red'} big" data-a="home">Dojo</button>`:R.ch?`<button class="btn red big" data-a="challenge">Play again</button><button class="btn plain big" data-a="year" data-v="${R.yr}">Year ${R.yr}</button>`:
   `${R.pass&&R.lvl<2?`<button class="btn red big" data-a="lvl" data-v="${R.tid}:${R.lvl+1}">${LV[R.lvl+1]} →</button>`:''}<button class="btn${R.pass?' plain':' red'} big" data-a="lvl" data-v="${R.tid}:${R.lvl}">${R.pass?'Again':'Try again'}</button><button class="btn plain big" data-a="year" data-v="${R.yr}">Year ${R.yr}</button>`;
  return `<div class="card res2"><div class="rstage">${hero(p.char,p.wear,{cls:R.good?'jump':'bob',mood:R.good?'happy':''})}</div><div class="rmain"><h1>${R.title}</h1>
  ${R.newCup?`<div class="cupwin">${cup(R.lvl+1,96)}<span>${LV[R.lvl]} cup!</span></div>`:''}
@@ -1301,14 +1334,22 @@ function vUnlock(){const p=P(),id=S.cq[0],more=S.cq.length>1,ch=isC(id),it=ch?CH
 function vModal(){const m=S.modal;if(!m)return '';if(m==='unlock')return S.cq&&S.cq.length?vUnlock():'';let h='';
  if(m==='newp')h=`<h2>New ninja</h2><form data-f="mkp"><label for="pname">What's your name?</label><p><input class="field" id="pname" maxlength="16" autocomplete="off" required></p><div class="row"><button class="btn red">Start training</button><button type="button" class="btn plain" data-a="close">Cancel</button></div></form>`;
  if(m==='settings'){const tg=(k,l)=>`<label class="tg"><input type="checkbox" data-s="${k}"${DB.set[k]?' checked':''}>${l}</label>`;
-  h=`<h2>Settings</h2>${tg('music','Background music')}${tg('sfx','Sound effects')}${tg('read','Read every question aloud')}${tg('big','Big text for the whiteboard')}${tg('dys','Easy-read spacing')}<div class="row" style="margin-top:16px"><button class="btn" data-a="close">Done</button><button class="btn plain" data-a="teacher">Teacher area</button></div>`}
+  h=`<h2>Settings</h2>${tg('music','Background music')}${tg('sfx','Sound effects')}${tg('read','Read every question aloud')}${tg('rks1','Read questions aloud in Years 1 and 2')}${tg('big','Big text for the whiteboard')}${tg('dys','Easy-read spacing')}<div class="row" style="margin-top:16px"><button class="btn" data-a="close">Done</button>${P()?`<button class="btn plain" data-a="moveout">${IC.move}Move my progress</button>`:''}<button class="btn plain" data-a="teacher">Teacher area</button></div>`}
+ if(m==='moveout')h=`<h2>Move my progress</h2><p>Copy this code and paste it into Grammar Dojo on the other device (tap <b>Got a progress code?</b> on the first screen).</p><textarea class="codebox" id="codeout" readonly rows="5">${S.code?esc(S.code):'Making your code…'}</textarea><div class="row"><button class="btn red" data-a="copycode">Copy code</button><button class="btn plain" data-a="close">Done</button></div><p class="hint">The code is a copy of your progress right now. Keep it private – anyone with it can copy your ninja.</p>`;
+ if(m==='movein')h=`<h2>Got a progress code?</h2><form data-f="loadcode"><label for="codein">Paste the code here</label><textarea class="codebox" id="codein" rows="5" required></textarea><div class="row"><button class="btn red">Load my ninja</button><button type="button" class="btn plain" data-a="close">Cancel</button></div></form>`;
+ if(m==='report'){const rows=DB.profiles.map(p=>{const st=p.st||{},ts=Object.keys(st).filter(k=>TM[k]),n=ts.reduce((a,k)=>a+st[k][0]+st[k][1],0),r=ts.reduce((a,k)=>a+st[k][0],0);
+   const weak=ts.filter(k=>st[k][0]+st[k][1]>=5&&st[k][0]/(st[k][0]+st[k][1])<.7).sort((a,b)=>st[a][0]/(st[a][0]+st[a][1])-st[b][0]/(st[b][0]+st[b][1])).slice(0,3);
+   const cu=[1,2,3].map(l=>Object.values(p.cups).filter(c=>c>=l).length);
+   return `<tr><th>${esc(p.name)}</th><td class="cupc">${cu.map((n,i)=>`<span>${cup(n?i+1:0,20)}${n}</span>`).join('')}</td><td>${n}</td><td>${n?Math.round(r/n*100)+'%':'–'}</td><td>${weak.length?weak.map(k=>`<span class="chip">Y${TM[k].y} ${esc(TM[k].n)}</span>`).join(' '):n?'<span class="hint">Nothing yet</span>':'<span class="hint">Not played</span>'}</td></tr>`}).join('');
+  h=`<h2>Class report</h2><p class="hint">For players on this device. "Needs practice" shows topics answered at least 5 times with under 70% right.</p><div class="tscroll"><table class="rep"><thead><tr><th>Player</th><th>Cups</th><th>Answers</th><th>Right</th><th>Needs practice</th></tr></thead><tbody>${rows||'<tr><td colspan="5">No players yet.</td></tr>'}</tbody></table></div><div class="row"><button class="btn" data-a="csv">Download spreadsheet</button><button class="btn plain" data-a="teachback">Back</button></div>`}
+ if(m==='flags'){const F=DB.flags||[];h=`<h2>Reported questions</h2><p class="hint">Children tap the flag on a question if they think something is wrong. Check each one – you can copy the list and send it to whoever updates the game.</p>${F.length?`<div class="tlist">${F.map((f,i)=>`<div class="flagi"><small>${esc(f.who)} · ${f.at} · ${TM[f.tid]?'Year '+TM[f.tid].y+' '+esc(TM[f.tid].n):''}</small><b>${esc(qText(f.q))}</b><span>Game's answer: <b>${esc(ansText(f.q))}</b></span><button class="btn sm plain" data-a="unflag" data-v="${i}">Remove</button></div>`).join('')}</div><div class="row"><button class="btn" data-a="copyflags">Copy list</button><button class="btn plain" data-a="clearflags">${S.arm==='cf'?'Tap to confirm':'Clear all'}</button><button class="btn plain" data-a="teachback">Back</button></div>`:`<p>Nothing reported yet.</p><button class="btn plain" data-a="teachback">Back</button>`}`}
  if(m==='pin')h=`<h2>Teacher area</h2><p>Enter the 4-digit PIN. The first PIN is 1234 – change it inside.</p><div class="pindots" aria-label="${S.pin.length} digits entered">${[0,1,2,3].map(i=>`<i class="${i<S.pin.length?'f':''}"></i>`).join('')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'C',0,'←'].map(d=>`<button class="btn plain" data-a="pin" data-v="${d}">${d}</button>`).join('')}</div><button class="btn" data-a="close">Cancel</button>`;
  if(m==='teach'){const tg=(k,l)=>`<label class="tg"><input type="checkbox" data-s="${k}"${DB.set[k]?' checked':''}>${l}</label>`;
-  h=`<h2>Teacher area</h2>${tg('shop','Item shop is open')}${tg('all','Unlock every level (for demonstrating)')}${tg('obj','Show curriculum objectives on topics')}
+  h=`<h2>Teacher area</h2><div class="row"><button class="btn" data-a="report">Class report</button><button class="btn plain" data-a="flags">${IC.flag}Reported questions${(DB.flags||[]).length?` (${DB.flags.length})`:''}</button></div>${tg('shop','Item shop is open')}${tg('all','Unlock every level (for demonstrating)')}${tg('obj','Show curriculum objectives on topics')}
   <h3 style="margin-top:18px">Give coins</h3><div class="row"><span>Whole class:</span>${[10,20,50].map(n=>`<button class="btn sm" data-a="gift" data-v="all:${n}">+${n}</button>`).join('')}</div>
   <div class="tlist">${DB.profiles.length?DB.profiles.map(p=>`<div class="trp"><b>${esc(p.name)} · ${p.coins} coins</b>${[10,50].map(n=>`<button class="btn sm plain" data-a="gift" data-v="${p.id}:${n}">+${n}</button>`).join('')}<button class="btn sm plain" data-a="reset" data-v="${p.id}">${S.arm==='r'+p.id?'Tap to confirm':'Reset'}</button><button class="btn sm plain" data-a="del" data-v="${p.id}">${S.arm==='d'+p.id?'Tap to confirm':'Delete'}</button></div>`).join(''):'<p class="hint">No players yet.</p>'}</div>
   <h3>Change PIN</h3><form data-f="newpin" class="row"><input class="field" id="np" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4 digits" aria-label="New PIN" style="width:140px"><button class="btn sm">Save PIN</button></form>
-  <p class="hint">Progress is saved in this web browser on this device. Each child can have their own player here.</p><button class="btn" data-a="close">Close</button>`}
+  <h3 style="margin-top:16px">Back up</h3><p class="hint">Progress is saved in this web browser on this device. Clearing the browser or using another device loses it, so download a backup now and then. Children can also use <b>Settings → Move my progress</b>.</p><div class="row"><button class="btn sm" data-a="backup">Download backup</button><label class="btn sm plain">Restore backup<input type="file" id="restore" accept=".json,application/json" hidden></label></div><button class="btn" data-a="close">Close</button>`}
  return `<div class="modal" data-a="bg"><div class="card" role="dialog" aria-modal="true">${h}</div></div>`}
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function swap(fn){if(document.startViewTransition&&!RM()){try{document.startViewTransition(fn);return}catch(e){}}fn()}
@@ -1317,20 +1358,21 @@ function render(){
  app.classList.toggle('anim',key!==S.lk);app.classList.toggle('scr',sk!==S.ls);const fresh=key!==S.lk;S.lk=key;S.ls=sk;
  document.body.classList.toggle('big',DB.set.big);document.body.classList.toggle('dys',DB.set.dys);
  if(!P()&&S.scr!=='profiles')S.scr='profiles';
+ setTrack(trackFor(S.scr));
  bar.innerHTML=vBar();
  app.innerHTML=S.scr==='profiles'?vProfiles():S.scr==='home'?vHome():S.scr==='year'?vYear():S.scr==='quiz'?vQuiz():S.scr==='result'?vResult():S.scr==='ward'?vWard(0):vWard(1);
  renderModal();fitSvgs();
  if(S.scr==='quiz')afterQ();
  if(S.scr==='result'&&fresh&&!RM()){const e=$('#ctot');if(e){const n=+e.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);e.textContent=Math.round(n*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};e.textContent='0';setTimeout(()=>requestAnimationFrame(f),250)}}}
 function fitSvgs(){$$('svg.fit:not([data-f])').forEach(v=>{try{const b=v.querySelector('g').getBBox();if(!b.width)return;const m=Math.max(b.width,b.height),z=m*1.36;v.setAttribute('viewBox',`${(b.x+b.width/2-z/2).toFixed(1)} ${(b.y+b.height/2-z/2).toFixed(1)} ${z.toFixed(1)} ${z.toFixed(1)}`);v.dataset.f=1}catch(e){}})}
-function renderModal(){mod.innerHTML=vModal();fitSvgs();const f=mod.querySelector('input:not([type=checkbox])')||mod.querySelector('.unlockm [data-a=unext]');if(f)f.focus()}
+function renderModal(){mod.innerHTML=vModal();fitSvgs();const f=S.modal==='teach'?null:mod.querySelector('input:not([type=checkbox]):not([type=file]),textarea:not([readonly])')||mod.querySelector('.unlockm [data-a=unext]');if(f)f.focus()}
 
 /* ================= GAMEPLAY ================= */
 const LOOK=[4200,3200,2500];
 function newCur(){const q=S.Q.list[S.Q.i];S.cur={opts:q[0]==='m'?shuffle(q[2].map((t,i)=>({t,i}))):null,si:0,ok:true,placed:q[0]==='s'?q[2].map(()=>[]):null,phase:'look',read:false,done:false,found:[],bub:pick(CHEER)}}
 function afterQ(){const q=S.Q.list[S.Q.i],c=S.cur;
  if(q[0]==='w'&&c.phase==='look'){const ms=LOOK[S.Q.lvl]||3000,b=$('#lk');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(b){b.style.transition=`width ${ms}ms linear`;b.style.width='0%'}}));c.tm=setTimeout(cover,ms);if(!c.read){c.read=true;speak(q[1])}}
- else{const a=$('#ans');if(a&&!c.done)a.focus();if(DB.set.read&&!c.read){c.read=true;readQ()}}}
+ else{const a=$('#ans');if(a&&!c.done)a.focus();const yq=S.Q.yr||(qMeta()&&TM[qMeta().tid]?TM[qMeta().tid].y:9);if((DB.set.read||(DB.set.rks1&&yq<=2))&&!c.read){c.read=true;readQ()}}}
 function readQ(){const q=S.Q.list[S.Q.i],c=S.cur,clean=s=>s.replace(/_+/g,' blank ').replace(/\n/g,'. ');
  let t=q[0]==='w'?'Spell the word: '+q[1]:clean(q[1]);
  if(q[0]==='m')t+='. '+c.opts.map(o=>MARK[o.t]||o.t).join(', or ');
@@ -1340,20 +1382,20 @@ function startRound(tid,lvl){const t=TM[tid],p=P();
  const list=buildRound(tid,lvl);save();
  stopTimers();S.Q={mode:'lvl',tid,lvl,yr:t.y,list,i:0,right:0,bonus:0,res:[],wasGold:(p.cups[tid]||0)>=3};newCur();S.scr='quiz';swap(()=>{render();window.scrollTo(0,0)})}
 function startChallenge(yr){
- stopTimers();S.Q={mode:'ch',yr,list:[chQ(yr)],i:0,right:0,bonus:0,res:[],end:Date.now()+60000};newCur();S.scr='quiz';render();window.scrollTo(0,0);
+ stopTimers();S.Q={mode:'ch',yr,list:[chQ(yr)],meta:[chQ.last],i:0,right:0,bonus:0,res:[],end:Date.now()+60000};newCur();S.scr='quiz';render();window.scrollTo(0,0);
  S.Q.iv=setInterval(()=>{const Q=S.Q;if(!Q||Q.mode!=='ch')return;const left=Q.end-Date.now(),b=$('#tbar'),l=$('#tleft');if(b)b.style.width=Math.max(0,left/600)+'%';if(l)l.textContent=Math.ceil(Math.max(0,left)/1000);if(left<=0){finishCh()}},200)}
-function answer(ok,reveal){const Q=S.Q,c=S.cur,p=P();if(!Q||c.done)return;c.done=true;Q.res[Q.i]=ok;
+function answer(ok,reveal){const Q=S.Q,c=S.cur,p=P();if(!Q||c.done)return;c.done=true;Q.res[Q.i]=ok;record(ok);
  if(ok){Q.right++;p.run=(p.run||0)+1;if(p.run%5===0){Q.bonus+=5;toast('5 in a row! +5 bonus coins');sfx('coin')}else sfx('good')}else{p.run=0;sfx('bad')}
  const bub=$('#bub');if(bub){bub.textContent=ok?pick(PRAISE):pick(['Nearly!','Oops! Not quite.','So close!']);bub.className='bubble '+(ok?'ok':'no');void bub.offsetWidth;bub.classList.add('say')}
- const fb=$('#fb');fb.className='fb2 '+(ok?'ok':'no');fb.innerHTML=ok?'':'<span>'+esc(reveal)+'</span>';
+ const fb=$('#fb');fb.className='fb2 '+(ok?'ok':'no');const mt=qMeta(),tp=!ok&&Q.mode!=='ch'&&mt&&TIP[mt.tid];fb.innerHTML=ok?'':'<span>'+esc(reveal)+'</span>'+(tp?`<p class="tip">${IC.bulb}<span>${esc(TIP[mt.tid])}</span></p>`:'');
  const h=$('#qhero');if(h){h.outerHTML=hero(p.char,p.wear,{id:'qhero',cls:ok?'jump':'shake',mood:ok?'happy':'oops'})}
- if(Q.mode==='lvl'){const d=$('#dots');if(d)d.innerHTML=dots()}else{const s=$('#csc');if(s)s.textContent=Q.right}
+ if(Q.mode!=='ch'){const d=$('#dots');if(d)d.innerHTML=dots()}else{const s=$('#csc');if(s)s.textContent=Q.right}
  if(Q.mode==='ch')c.tm=setTimeout(nextQ,ok?550:1500);
  else if(ok)c.tm=setTimeout(nextQ,1300);
  else{fb.insertAdjacentHTML('beforeend','<button class="btn big" data-a="next" id="nextb">Next →</button>');$('#nextb').focus()}}
 function nextQ(){const Q=S.Q;if(!Q||S.scr!=='quiz')return;if(S.cur.tm)clearTimeout(S.cur.tm);
- if(Q.mode==='ch'){if(Date.now()>=Q.end)return finishCh();let n,k=0;do{n=chQ(Q.yr)}while(k++<5&&qKey(n)===qKey(Q.list[Q.i]));Q.list.push(n);Q.i++;newCur();render();return}
- Q.i++;if(Q.i>=Q.list.length)return finishLvl();newCur();render()}
+ if(Q.mode==='ch'){if(Date.now()>=Q.end)return finishCh();let n,k=0;do{n=chQ(Q.yr)}while(k++<5&&qKey(n)===qKey(Q.list[Q.i]));Q.list.push(n);Q.meta.push(chQ.last);Q.i++;newCur();render();return}
+ Q.i++;if(Q.i>=Q.list.length)return Q.mode==='fix'?finishFix():finishLvl();newCur();render()}
 const cq=()=>S.Q.list[S.Q.i];
 function pickOpt(v){const q=cq();if(S.cur.done)return;$$('#qa .opt2').forEach(b=>{b.disabled=true;if(+b.dataset.v===q[3])b.classList.add('right');else if(b.dataset.v===v)b.classList.add('wrong');else b.classList.add('dim')});answer(+v===q[3],'The answer is: '+q[2][q[3]])}
 function pickTok(v){const q=cq(),c=S.cur;if(c.done)return;const w=q[2].split(' '),n=+v,clean=i=>w[i].replace(/[.,!?"()]/g,'');
@@ -1388,6 +1430,22 @@ function finishCh(){const Q=S.Q;if(!Q||Q.mode!=='ch'||Q.over)return;Q.over=true;
  S.R={ch:true,yr:Q.yr,sc,nb,lines,total,unl,good:sc>=5,title:"Time's up!",msg:'',best:Math.max(sc,best)};
  go('result');sfx(nb||unl.length?'cup':'coin');if(nb||unl.length)confetti();celebrate(unl)}
 
+function qText(q){if(q[0]==='w')return 'Spell: '+q[1];let t=String(q[1]).replace(/\n/g,' ');if(q[0]==='m')t+=' ['+q[2].join(' / ')+']';if(q[0]==='t'||q[0]==='g')t+=' — '+q[2];if(q[0]==='s')t+=' ['+q[2].join(' / ')+']';return t}
+function ansText(q){try{if(q[0]==='m')return q[2][q[3]];if(q[0]==='t'){const w=q[2].split(' ');return q[3].map(i=>w[i]).join(', ')}if(q[0]==='g'){const w=q[2].split(' ');return (MARK[q[4]]||q[4])+' after "'+w[q[3]]+'"'}if(q[0]==='s')return q[3].map(([w,c])=>w+' → '+q[2][c]).join('; ');if(q[0]==='y')return Array.isArray(q[2])?q[2].join(' or '):q[2];if(q[0]==='w')return q[1]}catch(e){}return '?'}
+const b64u=b=>{let s='';const a=new Uint8Array(b);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
+async function zip(str,dir){const st=new Blob([str]).stream().pipeThrough(dir?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function makeCode(p){const o={...p};delete o.seen;o.miss=(o.miss||[]).slice(-12);const j=JSON.stringify(o);
+ if(window.CompressionStream){try{return 'GD1.'+b64u(await zip(j,1))}catch(e){}}return 'GD0.'+b64u(new TextEncoder().encode(j))}
+async function readCode(c){c=c.replace(/\s+/g,'');const m=c.match(/^GD([01])\.([A-Za-z0-9_-]+)$/);if(!m)throw 0;const bytes=ub64(m[2]);
+ const j=m[1]==='1'?new TextDecoder().decode(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()):new TextDecoder().decode(bytes);
+ const o=JSON.parse(j);if(!o||typeof o.name!=='string'||!Array.isArray(o.chars)||!Array.isArray(o.own))throw 0;return o}
+function addProfile(o){const base=newProfile(String(o.name).slice(0,16));const np=Object.assign(base,o);np.wear=Object.assign(base.wear,o.wear||{});np.name=String(np.name).slice(0,16);
+ const ix=DB.profiles.findIndex(x=>x.id===np.id);if(ix>=0)DB.profiles[ix]=np;else DB.profiles.push(np);return {np,replaced:ix>=0}}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied!')}catch(e){const x=$('#codeout');if(x){x.select();try{document.execCommand('copy');toast('Copied!')}catch(e2){toast('Select the text and copy it')}}else toast('Could not copy here')}}
+function reportCSV(){const rows=[['Player','Year','Topic','Cup','Answered','Right','% right']];DB.profiles.forEach(p=>{const st=p.st||{};Y.forEach(y=>y.t.forEach(t=>{const s=st[t.id]||[0,0],n=s[0]+s[1],c=p.cups[t.id]||0;if(n||c)rows.push([p.name,y.y,t.n,['','Bronze','Silver','Gold'][c],n,s[0],n?Math.round(s[0]/n*100):''])}))});
+ return rows.map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')}
 /* ================= ACTIONS ================= */
 function act(a,v,el){const p=P();
  switch(a){
@@ -1402,7 +1460,7 @@ function act(a,v,el){const p=P();
  case 'opt':pickOpt(v);break;case 'tok':pickTok(v);break;case 'gap':pickGap(v);break;case 'bin':bin(v);break;
  case 'next':nextQ();break;case 'cover':cover();break;
  case 'hear':speak(cq()[1]);break;case 'read':readQ();break;
- case 'quit':save();go('year');break;
+ case 'quit':save();go(S.Q&&S.Q.mode==='fix'?'home':'year');break;
  case 'ward':if(!S.tab||S.tab==='sea'||S.tab==='deal')S.tab='hat';S.sel='';go('ward');break;
  case 'shop':S.sel='';S.tab=SEAI().length?'sea':'deal';go('shop');break;
  case 'tab':S.tab=v;render();break;
@@ -1423,14 +1481,30 @@ function act(a,v,el){const p=P();
  case 'rail':{const t=el&&el.closest('.rail').querySelector('.rtrack');if(t)t.scrollBy({left:+v*Math.max(260,t.clientWidth*.8),behavior:'smooth'});break}
  case 'unext':S.cq&&S.cq.shift();if(S.cq&&S.cq.length){renderModal();sfx('cup')}else{S.modal='';renderModal()}break;
  case 'uwear':{if(isC(v))p.char=v.slice(2);else p.wear[ITM[v].sl]=v;save();bar.innerHTML=vBar();sfx('buy');const b=el;if(b){b.classList.add('worn','pop');b.removeAttribute('data-a');b.innerHTML=IC.check+(isC(v)?'Your ninja!':'Wearing it!')}setTimeout(()=>{act('unext','');if(!S.modal)render()},850);break}
+ case 'fix':startFix();break;
+ case 'flag':{const q=cq(),m=qMeta()||{};DB.flags=DB.flags||[];const k=qKey(q);if(!DB.flags.some(f=>f.k===k)){DB.flags.push({k,q,tid:m.tid||'',l:m.l,at:today(),who:p?p.name:''});if(DB.flags.length>100)DB.flags.shift();save()}toast('Thanks! Your teacher will check this question.');const b=el;if(b){b.classList.add('done');b.disabled=true}break}
+ case 'moveout':S.code='';S.modal='moveout';renderModal();makeCode(p).then(c=>{S.code=c;if(S.modal==='moveout'){const t=$('#codeout');if(t)t.value=c}});break;
+ case 'movein':S.modal='movein';renderModal();break;
+ case 'copycode':if(S.code)copyText(S.code);break;
+ case 'report':S.modal='report';renderModal();break;
+ case 'flags':S.arm='';S.modal='flags';renderModal();break;
+ case 'teachback':S.arm='';S.modal='teach';renderModal();break;
+ case 'unflag':DB.flags.splice(+v,1);save();renderModal();break;
+ case 'clearflags':if(S.arm!=='cf'){S.arm='cf'}else{DB.flags=[];S.arm='';save()}renderModal();break;
+ case 'copyflags':copyText((DB.flags||[]).map(f=>`${TM[f.tid]?'Year '+TM[f.tid].y+' '+TM[f.tid].n:''} | ${qText(f.q)} | game's answer: ${ansText(f.q)} | ${JSON.stringify(f.q)}`).join('\n'));break;
+ case 'csv':download('grammar-dojo-report-'+today()+'.csv',reportCSV(),'text/csv');break;
+ case 'backup':download('grammar-dojo-backup-'+today()+'.json',JSON.stringify({app:'grammar-dojo',v:1,profiles:DB.profiles,flags:DB.flags}),'application/json');toast('Backup downloaded');break;
  case 'close':case 'bg':S.modal='';S.arm='';renderModal();break;
  }}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='bg'&&e.target!==b)return;act(b.dataset.a,b.dataset.v||'',b)});
 document.addEventListener('pointerdown',()=>startMusic(),{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal){if(S.modal==='unlock')act('unext','');else{S.modal='';renderModal()}}else if(e.key==='Enter'&&!S.modal&&S.scr==='quiz'&&S.cur&&S.cur.done&&$('#nextb')&&document.activeElement!==$('#nextb')){e.preventDefault();nextQ()}});
-document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.s;if(!k)return;DB.set[k]=e.target.checked;save();if(k==='music')DB.set.music?startMusic():stopMusic();if(k==='big'||k==='dys'||k==='shop'||k==='all'||k==='obj'){const m=S.modal;S.modal='';render();S.modal=m;renderModal()}else bar.innerHTML=vBar()});
+document.addEventListener('keydown',e=>{if(!S.modal&&S.scr==='quiz'&&S.cur&&!S.cur.done&&/^[1-6]$/.test(e.key)&&!(e.target.matches&&e.target.matches('input,textarea'))){const q=cq(),n=+e.key-1;const bs=q[0]==='m'?$$('#qa .opt2'):q[0]==='s'?$$('#qa .bin'):[];if(bs[n]&&!bs[n].disabled){e.preventDefault();bs[n].click();return}}
+ if(e.key==='Escape'&&S.modal){if(S.modal==='unlock')act('unext','');else{S.modal='';renderModal()}}else if(e.key==='Enter'&&!S.modal&&S.scr==='quiz'&&S.cur&&S.cur.done&&$('#nextb')&&document.activeElement!==$('#nextb')){e.preventDefault();nextQ()}});
+document.addEventListener('change',e=>{if(e.target.id==='restore'&&e.target.files[0]){const f=e.target.files[0];f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.profiles))throw 0;let n=0;d.profiles.forEach(o=>{if(o&&o.name&&Array.isArray(o.own)){addProfile(o);n++}});if(Array.isArray(d.flags))d.flags.forEach(x=>{if(!DB.flags.some(y=>y.k===x.k))DB.flags.push(x)});save();toast(n+' player'+(n===1?'':'s')+' restored');render();S.modal='teach';renderModal()}).catch(()=>toast('That file is not a Grammar Dojo backup'));return}
+ const k=e.target.dataset&&e.target.dataset.s;if(!k)return;DB.set[k]=e.target.checked;save();if(k==='music')DB.set.music?startMusic():stopMusic();if(k==='big'||k==='dys'||k==='shop'||k==='all'||k==='obj'){const m=S.modal;S.modal='';render();S.modal=m;renderModal()}else bar.innerHTML=vBar()});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;
  if(f==='chk')chkTyped();
+ if(f==='loadcode'){readCode($('#codein').value).then(o=>{const {np,replaced}=addProfile(o);DB.cur=np.id;save();S.modal='';sfx('buy');go('home');toast(replaced?'Progress updated for '+np.name+'!':'Welcome back, '+np.name+'!')}).catch(()=>toast('That code did not work – check it was copied fully'))}
  if(f==='mkp'){const n=$('#pname').value.trim().slice(0,16);if(!n)return;const np=newProfile(n);DB.profiles.push(np);DB.cur=np.id;save();S.modal='';sfx('buy');if(S.toShop){S.toShop=false;act('shop','')}else go('home');toast('Welcome to the dojo, '+n+'!')}
  if(f==='newpin'){const v=$('#np').value;if(/^\d{4}$/.test(v)){DB.set.pin=v;save();toast('PIN changed');$('#np').value=''}else toast('The PIN needs 4 numbers')}});
 if('speechSynthesis' in window)try{speechSynthesis.getVoices()}catch(e){}

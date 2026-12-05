@@ -18,3 +18,6 @@ A free grammar, punctuation and spelling game for primary pupils in Years 1 to 6
 Ask Claude in a chat that has this repository attached. Changes are published automatically by GitHub Pages within a couple of minutes.
 
 When files change, the `VERSION` in `sw.js` should be bumped so installed copies pick up the update.
+
+## Before publishing
+Run `python3 tools/check.py` – it checks every question, every character/item drawing and plays a few rounds. Only push if it says ALL CHECKS PASSED.
