@@ -460,6 +460,8 @@ input.ans{font-size:30px;flex:1;min-width:200px;max-width:420px}
 .boot b{font:800 34px 'Baloo 2','Baloo fb',system-ui,sans-serif}
 .boot i{width:44px;height:44px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--red);animation:spin .8s linear infinite}
 @media(prefers-reduced-motion:reduce){.boot i{animation:none}}
+.vbox{display:grid;gap:6px;margin:10px 0 6px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#fff}.vbox select{flex:1;min-width:0;font:600 15px Lexend,'Lexend fb',system-ui,sans-serif}.vbox .row{gap:8px;flex-wrap:nowrap}
+.seg{display:inline-flex;border:3px solid var(--ink);border-radius:999px;overflow:hidden;justify-self:start}.segb{font:700 15px Lexend,'Lexend fb',system-ui,sans-serif;padding:6px 16px;border:0;background:#fff;color:var(--ink);cursor:pointer}.segb.on{background:var(--ink);color:#fff}
 </style>
 </head>
 <body>
@@ -1626,7 +1628,7 @@ Object.assign(IC,{
 IC.noteOff=IC.note.replace('</svg>','<path d="M3 3l18 18" stroke="#d23a2c" stroke-width="3"/></svg>');
 
 /* ================= SAVE DATA ================= */
-const DEF={rks1:true,music:true,sfx:true,read:false,big:false,dys:false,shop:true,pin:'1234',all:false,obj:false};
+const DEF={voice:'',vrate:'slow',rks1:true,music:true,sfx:true,read:false,big:false,dys:false,shop:true,pin:'1234',all:false,obj:false};
 let DB={profiles:[],cur:null,set:{...DEF},flags:[]};
 try{const d=JSON.parse(localStorage.getItem('grammarNinjas1')||'null');if(d&&Array.isArray(d.profiles)){DB.profiles=d.profiles;DB.cur=d.cur;DB.set={...DEF,...(d.set||{})};DB.flags=Array.isArray(d.flags)?d.flags:[]}}catch(e){}
 DB.profiles.forEach(p=>{p.wear=Object.assign({hat:'',eyes:'',neck:'',belt:'b_white',gi:'gi_white',held:'',pet:'',bg:'bg_dojo'},p.wear||{});['gi_white','bg_dojo','b_white','hb_red'].forEach(i=>{if(!p.own.includes(i))p.own.push(i)})});
@@ -1658,7 +1660,15 @@ function sfx(n){if(!DB.set.sfx)return;const c=actx();if(!c)return;const t=c.curr
  const S={good:()=>{tone(hz(76),t,.18,'triangle',.6,d);tone(hz(83),t+.09,.35,'triangle',.6,d)},bad:()=>{tone(hz(57),t,.2,'sine',.6,d);tone(hz(53),t+.13,.35,'sine',.6,d)},coin:()=>{tone(hz(88),t,.08,'square',.18,d);tone(hz(93),t+.07,.35,'square',.18,d)},tick:()=>tone(hz(81),t,.12,'triangle',.5,d),click:()=>tone(hz(84),t,.06,'triangle',.3,d),
   cup:()=>[72,76,79,84,88].forEach((x,i)=>tone(hz(x),t+i*.11,.45,'triangle',.6,d)),buy:()=>[79,83,86,91].forEach((x,i)=>tone(hz(x),t+i*.07,.3,'triangle',.5,d))};S[n]&&S[n]()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic();else startMusic()});
-function speak(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(v=>/en[-_]GB/i.test(v.lang));if(v)u.voice=v;u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const VBAD=/bad news|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|bahh|albert|fred|junior|ralph|kathy|grandma|grandpa|rocko|shelley|sandy|flo|reed|eddy|novelty/i;
+const VGOOD=[/natural|neural|online|enhanced|premium/i,/sonia|libby|maisie|serena|kate|martha|stephanie|hazel|susan|google uk english female/i,/female/i];
+function voiceList(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)&&!VBAD.test(v.name))}catch(e){return[]}}
+function bestVoice(){const L=voiceList();if(!L.length)return null;const pick=DB.set.voice&&L.find(v=>v.name===DB.set.voice);if(pick)return pick;
+ const sc=v=>(/en[-_]GB/i.test(v.lang)?40:/en[-_](AU|IE|NZ)/i.test(v.lang)?20:0)+VGOOD.reduce((a,r,i)=>a+(r.test(v.name)?30-i*8:0),0)+(v.localService?0:4);
+ return L.slice().sort((a,b)=>sc(b)-sc(a))[0]}
+const VRATE={slow:.78,normal:.9};
+function speak(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const parts=(Array.isArray(t)?t:[t]).flatMap(x=>String(x).replace(/([.?!])\s+(?=[A-Z"'])/g,'$1\n').split('\n')).map(x=>x.trim()).filter(Boolean);const v=bestVoice();
+ parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=VRATE[DB.set.vrate]||.78;u.pitch=1;u.volume=1;speechSynthesis.speak(u)})}catch(e){}}
 
 /* ================= HELPERS ================= */
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2600)}
@@ -1775,8 +1785,9 @@ function vUnlock(){const p=P(),id=S.cq[0],more=S.cq.length>1,ch=isC(id),it=ch?CH
  return `<div class="unlockm"><div class="rays" aria-hidden="true"></div><div class="ucard" role="dialog" aria-modal="true" aria-labelledby="uh"><div class="ubanner"><span>${ch?(it.myth?'Mythical ninja unlocked!':'New ninja unlocked!'):'New unlock!'}</span></div><div class="uart">${art}</div><h2 id="uh">${esc(it.n)}</h2>${how?`<p class="uhow">${esc(how)}</p>`:''}<div class="row cen"><button class="btn red big" data-a="uwear" data-v="${id}">${IC.hanger}${ch?'Play as '+esc(it.n.split(' ')[0]):'Wear it now'}</button><button class="btn big" data-a="unext">${more?'Next →':'Awesome!'}</button></div>${more?`<p class="umore">${S.cq.length-1} more to see</p>`:''}</div></div>`}
 function vModal(){const m=S.modal;if(!m)return '';if(m==='unlock')return S.cq&&S.cq.length?vUnlock():'';let h='';
  if(m==='newp')h=`<h2>New ninja</h2><form data-f="mkp"><label for="pname">What's your name?</label><p><input class="field" id="pname" maxlength="16" autocomplete="off" required></p><div class="row"><button class="btn red">Start training</button><button type="button" class="btn plain" data-a="close">Cancel</button></div></form>`;
- if(m==='settings'){const tg=(k,l)=>`<label class="tg"><input type="checkbox" data-s="${k}"${DB.set[k]?' checked':''}>${l}</label>`;
-  h=`<h2>Settings</h2>${tg('music','Background music')}${tg('sfx','Sound effects')}${tg('read','Read every question aloud')}${tg('rks1','Read questions aloud in Years 1 and 2')}${tg('big','Big text for the whiteboard')}${tg('dys','Easy-read spacing')}<div class="row" style="margin-top:16px"><button class="btn" data-a="close">Done</button>${P()?`<button class="btn plain" data-a="moveout">${IC.move}Move my progress</button>`:''}<button class="btn plain" data-a="teacher">Teacher area</button></div>`}
+ if(m==='settings'){const voiceUI=()=>{const L=voiceList();return `<div class="vbox"><label for="vsel">Reading voice</label><div class="row"><select id="vsel" class="field"><option value="">Best available</option>${L.map(v=>`<option value="${esc(v.name)}"${DB.set.voice===v.name?' selected':''}>${esc(v.name.replace(/^(Microsoft|Google|Apple) /,''))} (${esc(v.lang)})</option>`).join('')}</select><button type="button" class="btn sm plain" data-a="vtest">Test</button></div><div class="seg" role="radiogroup" aria-label="Reading speed">${[['slow','Slower'],['normal','Normal']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${(DB.set.vrate||'slow')===k}" class="segb${(DB.set.vrate||'slow')===k?' on':''}" data-a="vrate" data-v="${k}">${l}</button>`).join('')}</div></div>`};
+const tg=(k,l)=>`<label class="tg"><input type="checkbox" data-s="${k}"${DB.set[k]?' checked':''}>${l}</label>`;
+  h=`<h2>Settings</h2>${tg('music','Background music')}${tg('sfx','Sound effects')}${tg('read','Read every question aloud')}${voiceUI()}${tg('rks1','Read questions aloud in Years 1 and 2')}${tg('big','Big text for the whiteboard')}${tg('dys','Easy-read spacing')}<div class="row" style="margin-top:16px"><button class="btn" data-a="close">Done</button>${P()?`<button class="btn plain" data-a="moveout">${IC.move}Move my progress</button>`:''}<button class="btn plain" data-a="teacher">Teacher area</button></div>`}
  if(m==='moveout')h=`<h2>Move my progress</h2><p>Copy this code and paste it into Grammar Dojo on the other device (tap <b>Got a progress code?</b> on the first screen).</p><textarea class="codebox" id="codeout" readonly rows="5">${S.code?esc(S.code):'Making your code…'}</textarea><div class="row"><button class="btn red" data-a="copycode">Copy code</button><button class="btn plain" data-a="close">Done</button></div><p class="hint">The code is a copy of your progress right now. Keep it private – anyone with it can copy your ninja.</p>`;
  if(m==='movein')h=`<h2>Got a progress code?</h2><form data-f="loadcode"><label for="codein">Paste the code here</label><textarea class="codebox" id="codein" rows="5" required></textarea><div class="row"><button class="btn red">Load my ninja</button><button type="button" class="btn plain" data-a="close">Cancel</button></div></form>`;
  if(m==='report'){const rows=DB.profiles.map(p=>{const st=p.st||{},ts=Object.keys(st).filter(k=>TM[k]),n=ts.reduce((a,k)=>a+st[k][0]+st[k][1],0),r=ts.reduce((a,k)=>a+st[k][0],0);
@@ -1827,10 +1838,10 @@ function afterQ(){const q=S.Q.list[S.Q.i],c=S.cur;
  if(q[0]==='w'&&c.phase==='look'){const ms=LOOK[S.Q.lvl]||3000,b=$('#lk');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(b){b.style.transition=`width ${ms}ms linear`;b.style.width='0%'}}));c.tm=setTimeout(cover,ms);if(!c.read){c.read=true;speak(q[1])}}
  else{const a=$('#ans');if(a&&!c.done)a.focus();const yq=S.Q.yr||(qMeta()&&TM[qMeta().tid]?TM[qMeta().tid].y:9);if((DB.set.read||(DB.set.rks1&&yq<=2))&&!c.read){c.read=true;readQ()}}}
 function readQ(){const q=S.Q.list[S.Q.i],c=S.cur,clean=s=>s.replace(/_+/g,' blank ').replace(/\n/g,'. ');
- let t=q[0]==='w'?'Spell the word: '+q[1]:clean(q[1]);
- if(q[0]==='m')t+='. '+c.opts.map(o=>MARK[o.t]||o.t).join(', or ');
- if(q[0]==='t'||q[0]==='g')t+='. '+q[2];if(q[0]==='t'&&q[3].length>1)t+='. There are '+q[3].length+' words to find.';
- if(q[0]==='s'&&c.si<q[3].length)t+='. '+q[3][c.si][0];speak(t)}
+ const t=[q[0]==='w'?'Spell the word: '+q[1]+'.':clean(q[1])];
+ if(q[0]==='m')c.opts.forEach((o,i)=>t.push((i===c.opts.length-1&&i>0?'Or: ':'')+(MARK[o.t]||o.t)+'.'));
+ if(q[0]==='t'||q[0]==='g')t.push(q[2]);if(q[0]==='t'&&q[3].length>1)t.push('There are '+q[3].length+' words to find.');
+ if(q[0]==='s'&&c.si<q[3].length)t.push(q[3][c.si][0]+'.');speak(t)}
 function startRound(tid,lvl){const t=TM[tid],p=P();
  const list=buildRound(tid,lvl);save();
  stopTimers();S.Q={mode:'lvl',tid,lvl,yr:t.y,list,i:0,right:0,bonus:0,res:[],wasGold:(p.cups[tid]||0)>=3};newCur();S.scr='quiz';swap(()=>{render();window.scrollTo(0,0)})}
@@ -1998,13 +2009,15 @@ function act(a,v,el){const p=P();
  case 'copyflags':copyText((DB.flags||[]).map(f=>`${TM[f.tid]?'Year '+TM[f.tid].y+' '+TM[f.tid].n:''} | ${qText(f.q)} | game's answer: ${ansText(f.q)} | ${JSON.stringify(f.q)}`).join('\n'));break;
  case 'csv':download('grammar-dojo-report-'+today()+'.csv',reportCSV(),'text/csv');break;
  case 'backup':download('grammar-dojo-backup-'+today()+'.json',JSON.stringify({app:'grammar-dojo',v:1,profiles:DB.profiles,flags:DB.flags}),'application/json');toast('Backup downloaded');break;
+ case 'vtest':speak(['Hello, ninja!','Tap the noun in this sentence.','The happy frog jumps.']);break;
+ case 'vrate':DB.set.vrate=v;save();renderModal();speak('This is how fast I will read.');break;
  case 'close':case 'bg':S.modal='';S.arm='';renderModal();break;
  }}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;S.tap=b;if(b.dataset.a==='bg'&&e.target!==b)return;act(b.dataset.a,b.dataset.v||'',b)});
 document.addEventListener('pointerdown',()=>startMusic(),{passive:true});
 document.addEventListener('keydown',e=>{if(!S.modal&&S.scr==='quiz'&&S.cur&&!S.cur.done&&/^[1-6]$/.test(e.key)&&!(e.target.matches&&e.target.matches('input,textarea'))){const q=cq(),n=+e.key-1;const bs=q[0]==='m'?$$('#qa .opt2'):q[0]==='s'?$$('#qa .bin'):[];if(bs[n]&&!bs[n].disabled){e.preventDefault();bs[n].click();return}}
  if(e.key==='Escape'&&S.modal){if(S.modal==='unlock')act('unext','');else{S.modal='';renderModal()}}else if(e.key==='Enter'&&!S.modal&&S.scr==='quiz'&&S.cur&&S.cur.done&&$('#nextb')&&document.activeElement!==$('#nextb')){e.preventDefault();nextQ()}});
-document.addEventListener('change',e=>{if(e.target.id==='restore'&&e.target.files[0]){const f=e.target.files[0];f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.profiles))throw 0;let n=0;d.profiles.forEach(o=>{if(o&&o.name&&Array.isArray(o.own)){addProfile(o);n++}});if(Array.isArray(d.flags))d.flags.forEach(x=>{if(!DB.flags.some(y=>y.k===x.k))DB.flags.push(x)});save();toast(n+' player'+(n===1?'':'s')+' restored');render();S.modal='teach';renderModal()}).catch(()=>toast('That file is not a Grammar Dojo backup'));return}
+document.addEventListener('change',e=>{if(e.target.id==='vsel'){DB.set.voice=e.target.value;save();speak('Hello! This is my reading voice.');return}if(e.target.id==='restore'&&e.target.files[0]){const f=e.target.files[0];f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.profiles))throw 0;let n=0;d.profiles.forEach(o=>{if(o&&o.name&&Array.isArray(o.own)){addProfile(o);n++}});if(Array.isArray(d.flags))d.flags.forEach(x=>{if(!DB.flags.some(y=>y.k===x.k))DB.flags.push(x)});save();toast(n+' player'+(n===1?'':'s')+' restored');render();S.modal='teach';renderModal()}).catch(()=>toast('That file is not a Grammar Dojo backup'));return}
  const k=e.target.dataset&&e.target.dataset.s;if(!k)return;DB.set[k]=e.target.checked;save();if(k==='music')DB.set.music?startMusic():stopMusic();if(k==='big'||k==='dys'||k==='shop'||k==='all'||k==='obj'){const m=S.modal;S.modal='';render();S.modal=m;renderModal()}else bar.innerHTML=vBar()});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;
  if(f==='auth'){const md=S.amode||'in',em=$('#aem').value.trim(),pw=($('#apw')||{}).value||'',rem=!!($('#arem')&&$('#arem').checked),btn=$('#abtn');S.aem=em;
@@ -2020,7 +2033,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.datas
  if(f==='loadcode'){readCode($('#codein').value).then(o=>{const {np,replaced}=addProfile(o);DB.cur=np.id;save();S.modal='';sfx('buy');go('home');toast(replaced?'Progress updated for '+np.name+'!':'Welcome back, '+np.name+'!')}).catch(()=>toast('That code did not work – check it was copied fully'))}
  if(f==='mkp'){const n=$('#pname').value.trim().slice(0,16);if(!n)return;const np=newProfile(n);DB.profiles.push(np);DB.cur=np.id;save();S.modal='';sfx('buy');if(S.toShop){S.toShop=false;act('shop','')}else go('home');toast('Welcome to the dojo, '+n+'!')}
  if(f==='newpin'){const v=$('#np').value;if(/^\d{4}$/.test(v)){DB.set.pin=v;save();toast('PIN changed');$('#np').value=''}else toast('The PIN needs 4 numbers')}});
-if('speechSynthesis' in window)try{speechSynthesis.getVoices()}catch(e){}
+if('speechSynthesis' in window)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{if(S.modal==='settings')renderModal()}}catch(e){}
 S.toShop=location.hash==='#shop';const wantSignin=location.hash==='#signin';
 render();
 if(authOn())authFromHash();if(wantSignin){history.replaceState(null,'',location.pathname);act('acct','')}
