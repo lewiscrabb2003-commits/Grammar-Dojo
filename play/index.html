@@ -903,6 +903,65 @@ GEN.y6d=[
  ()=>one([()=>{const [a,b]=pk(COL);return mc('Which uses a colon correctly?',`${a}: ${b}.`,[`${a.split(' ').slice(0,2).join(' ')}: ${a.split(' ').slice(2).join(' ')} ${b}.`,`${a} ${b.split(', ')[0]}: ${b.split(', ').slice(1).join(', ')}.`])},()=>mc('Which uses a hyphen correctly?',pk(['a man-eating shark','a well-known author','a sugar-free drink']),pkn(['a man eating-shark','a-man eating shark','a well known-author','a-sugar free drink'],2))]),
  ()=>one([()=>{const [a,b]=pk(CLP);return mc('Which uses a semicolon correctly?',`${a}; ${b}.`,[`${a.split(' ')[0]}; ${a.split(' ').slice(1).join(' ')} ${b}.`,`${a} ${b.split(' ')[0]}; ${b.split(' ').slice(1).join(' ')}.`])},()=>{const [a,b]=pk(CLP);return ['g','Where does the semicolon go?',`${a} ${b}.`,a.split(' ').length-1,';']},()=>{const [a,b]=pk(COL);return ['g','Where does the colon go?',`${a} ${b}.`,a.split(' ').length-1,':']}]),
  ()=>one([()=>{const [a,b]=pk(CLP);return mc('Which uses a dash correctly between clauses?',`${a} – ${b}.`,[`${a.split(' ')[0]} – ${a.split(' ').slice(1).join(' ')} ${b}.`,`${a} ${b} –.`])},()=>{const [a,b]=pk(CLP);return ['g','Where does the semicolon go?',`${a} ${b}.`,a.split(' ').length-1,';']},()=>mc('Which phrase needs a hyphen to make the meaning clear?',pk(['twenty odd guests','a little used car','a man eating shark']),pkn(['a red car','a big dog','three green apples'],2))])];
+/* ===== Vary where answers sit in "tap" questions (no fixed positions) ===== */
+// FR: fill a sentence frame. {k} = word from list k, {k*} = that word is an answer, word* = literal answer.
+function FR(pr,tpl,L,low){const used=new Set(),ans=[];const toks=tpl.split(' ').map((t,i)=>{let star=false;
+  let w=t.replace(/\{(\w+)(\*?)\}/g,(m,k,st)=>{if(st)star=true;const a=L[k];let v,c=0;do{v=pk(a)}while(used.has(v)&&c++<30);used.add(v);return v});
+  if(w.includes('*')){star=true;w=w.replace(/\*/g,'')}if(star)ans.push(i);return w});
+ if(!low)toks[0]=cap(toks[0]);return ['t',pr,toks.join(' '),ans]}
+const FRP=(pr,frames,L,low)=>FR(pr,pk(frames),L,low);
+const AVL=AV.map(x=>x[1]);
+const LX1={an:Y1AN,v:Y1V,vb:Y1VB,a:Y1A,t:Y1T,n:Y1N};
+const LX2={n:W2N,v3:W2V3,vp:W2VP,tv:W2TV,o:W2O,aj:W2AJ,th:W2TH,av:AVL,sv:['sang','danced','ran','spoke','walked','smiled']};
+const LX3={nn:Y3NN,aj:Y3AJ,pl:Y3PL,th:Y3TH,ta:Y3TA,ap:APLACE,am:AMAN,atp:ATP,fut:['tomorrow','soon','later']};
+const WT={
+ 1:{noun:['The {an*} {v}.','Look at the {an*}!','My {an*} {v} fast.','Here is a {a} {an*}.','Can you see the {an*}?','A {a} {an*} {v}.','The {an*} is {a}.','Look at that {a} {an*}.'],
+  nouns:['The {an*} sat on the {t*}.','My {t*} is next to the {an*}.','The {a} {an*} hid in the {t*}.','A {an*} and a {an*} play.','I put the {t*} by the {an*}.'],
+  verb:['The {an} {v*}.','The {an} {v*} fast.','My {a} {an} {v*}.','Every day my {an} {v*} in the sun.','The {an} {v*} on the {t}.','Today the {a} {an} {v*}.'],
+  verbs:['I {vb*} and {vb*}.','We {vb*} and {vb*} in the sun.','First we {vb*}, then we {vb*}.'],
+  adj:['I see a {a*} {n}.','The {n} is {a*}.','A {a*} {an} {v}.','My {a*} {n} is here.','Look at the {a*} {an}!','The {an} has a {a*} {t}.'],
+  adjs:['I have a {a*} {a*} {n}.','The {a*} {an} has a {a*} {t}.','My {n} is {a*} and {a*}.','A {a*} {an} sat on a {a*} {t}.']},
+ 2:{noun:['The {n*} {v3}.','Look at the {n*}!','A {aj} {n*} {v3}.','Yesterday the {n*} {vp}.','Can you see the {n*}?','The {aj} {n*} {v3} every day.','My {n*} is {aj}.'],
+  nouns:['The {n*} {tv} the {o*}.','The {aj} {n*} {tv} a {aj} {o*}.','Today the {n*} {tv} my {o*}.','The {o*} belongs to the {n*}.','A {n*} {tv} the {o*} yesterday.'],
+  nouns3:['The {n*} and the {n*} {tv} the {o*}.','A {n*} gave the {n*} a {o*}.','The {o*} was in the {th*} with the {n*}.','My {n*} {tv} the {o*} near the {th*}.'],
+  verb:['The {n} {v3*}.','The {n} {v3*} every day.','My {aj} {n} {v3*} in the garden.','Every morning the {n} {v3*}.','The {aj} {n} {v3*} at night.'],
+  verbs:['The {n} {vp*} and the {n} {vp*}.','First the {n} {vp*}, then it {vp*}.','The {n} {vp*} while I {vp*}.','We {vp*} and {vp*} all day.','Yesterday the {aj} {n} {vp*} and {vp*}.'],
+  adj:['The {aj*} {n} {v3}.','The {n} is {aj*}.','I saw a {aj*} {n}.','My {n} has a {aj*} {o}.','Look at that {aj*} {o}!','Our {n} looks {aj*} today.'],
+  adjs:['The {aj*}, {aj*} {n} {v3}.','The {n} is {aj*} and {aj*}.','A {aj*} {n} found a {aj*} {o}.','My {o} is {aj*} but your {o} is {aj*}.','The {aj*} {n} {tv} a {aj*} {o}.'],
+  adv:['The {n} {v3} {av*}.','{av*}, the {n} {v3}.','The {n} {av*} {v3}.','The {n} {v3} {av*} in the park.','We sang {av*} at school.','The {aj} {n} {v3} {av*} at night.'],
+  advs:['She {sv} {av*} and {sv} {av*}.','{av*}, the {n} {v3} {av*}.','The {n} {sv} {av*} but the {n} {sv} {av*}.','We {sv} {av*} and then {sv} {av*}.']},
+ 3:{nouns:['The {aj} {nn*} hid {pl} the {th*}.','{pl} the {th*}, a {aj} {nn*} waited.','The {nn*} and the {nn*} crossed the {th*}.','A {nn*} found a {ta} {th*}.','Suddenly, the {nn*} ran {pl} the {th*}.'],
+  adjs:['The {aj*} {nn} hid {pl} the {ta*} {th}.','The {ta*} {th} was near a {aj*} {nn}.','A {aj*} {nn} sat {pl} the {ta*} {th}.','{pl} the {ta*} {th}, the {aj*} {nn} slept.'],
+  adv:['We played {ap*}.','{ap*}, we played.','The {nn} waited {ap*} for us.','I will see you {fut*}.','{atp*} we went to the beach.','The {nn} {am*} climbed the {th}.','We will meet {fut*} at the {th}.','The {aj} {nn} slept {ap*}.'],
+  advs:['{atp*}, we played {ap*} {am*}.','We played {ap*} {atp*}.','The {nn} {am*} hid {ap*}.','{atp*} the {nn} {am*} crossed the {th}.']}};
+const KIND=[[/^Tap all the nouns/,'nouns'],[/^Tap the noun/,'noun'],[/^Tap all the verbs/,'verbs'],[/^Tap the verb/,'verb'],[/^Tap all the adjectives/,'adjs'],[/^Tap the adjective/,'adj'],[/^Tap all the adverbs/,'advs'],[/^Tap the adverb\.$/,'adv']];
+function wtFix(q,yr){if(!q||q[0]!=='t')return q;const b=yr<=1?1:yr===2?2:3,k=(KIND.find(([r])=>r.test(q[1]))||[])[1];if(!k)return q;let key=k;if(k==='nouns'&&b===2&&q[3].length>2)key='nouns3';const fr=WT[b][key];if(!fr)return q;
+ return FRP(q[1],fr,b===1?LX1:b===2?LX2:LX3)}
+const TAPX={
+ y1a:[q=>q[3].length>1?FRP(q[1],['i* played with {N*}.','{N*} and i* went to the park.','my* friend {N*} has a dog.','we* sat with {N*} at lunch.','{N*} gave me a big hug.','the* cat sat next to {N*}.','can* {N*} come to play?','i* walked home with {N*}.'],{N:NAMES},1):q,
+  q=>Math.random()<.4?q:FRP(q[1],['The dog ran to {N*}.','We can play with {N*} later.','Mum and i* went to the shop.','My friend is called {N*}.','Can {N*} come to my house?','Today {N*} has a new bike.','Dad said i* can help.'],{N:NAMES},1),
+  q=>q[3].length>1?FRP(q[1],['on* {D*} i* saw {N*}.','{N*} and i* went to the park on {D*}.','last* {D*} {N*} came to tea.','i* will see {N*} on {D*}.','we* go swimming with {N*} every {D*}.','{N*} said i* can play on {D*}.'],{N:NAMES,D:DAYS},1):q],
+ y2d:[null,null,q=>{const [a,b]=pk(POS),f=pk([[`The ${a}s ${b} is new.`,1],[`I found the ${a}s ${b}.`,3],[`Where is the ${a}s ${b}?`,3],[`My ${a}s ${b} is lovely.`,1],[`We tidied the ${a}s ${b} today.`,3],[`Have you seen my ${a}s ${b}?`,4]]);return ['t',q[1],f[0],[f[1]]]}],
+ y3a:[q=>{const a=pk(ANIM),p=pk(PL),t=pk(THG),f=pk([[`The ${a} hid ${p} the ${t}.`,3],[`${cap(p)} the ${t} sat a ${a}.`,0],[`We looked ${p} the ${t}.`,2],[`Is the ${a} ${p} the ${t}?`,3],[`The ${a} was asleep ${p} the ${t}.`,4],[`Mum found the ${a} ${p} the ${t}.`,4]]);return ['t',q[1],f[0],[f[1]]]},
+  q=>{const p=pk(TP),e=pk(['lunch','school','breakfast','assembly','playtime']),f=pk([[`We played ${p} ${e}.`,2],[`${cap(p)} ${e} we went home.`,0],[`I read a book ${p} ${e}.`,4],[`Mum came ${p} ${e}.`,2],[`Did you eat ${p} ${e}?`,3]]);return ['t',q[1],f[0],[f[1]]]},
+  q=>{const p=pk(TP),e=pk(['lunch','school','breakfast','assembly','playtime']),n=pk(NM),f=pk([[`${cap(p)} ${e}, ${n} fed the hens.`,0],[`${n} fed the hens ${p} ${e}.`,4],[`${n} cleaned the kitchen ${p} ${e}.`,4],[`Every day ${p} ${e}, ${n} reads.`,2]]);return ['t',q[1],f[0],[f[1]]]}],
+ y3b:[null,null,q=>{if(!/^(Although|When|Because|After|Before|While) /.test(q[2])||Math.random()<.45)return q;const [a,b]=q[2].replace(/\.$/,'').split(', ');return ['t',q[1],`${cap(b)} ${a[0].toLowerCase()+a.slice(1)}.`,[b.split(' ').length]]}],
+ y3v:[q=>{const v=pk(PPV),n=pk(Y3NN),f=pk([[`The ${n} ${v[1]} the ${v[4]}.`,2],[`Yesterday, the ${n} ${v[1]} the ${v[4]}.`,3],[`The ${pk(Y3AJ)} ${n} ${v[1]} a ${v[4]}.`,3],[`Last week I ${v[1]} the ${v[4]}.`,3],[`I ${v[1]} the ${v[4]} on Monday.`,1]]);return /^Tap the verb/.test(q[1])?['t',q[1],f[0],[f[1]]]:q},null,null],
+ y4c:[null,q=>{const [s,p,o]=pk(PP),f=pk([[`I saw the ${p} ${o}.`,3],[`The ${p} ${o} looked new.`,1],[`Have you seen the ${p} ${o}?`,4],[`We cleaned the ${p} ${o} today.`,3],[`Those are the ${p} ${o}.`,3]]);return ['t',q[1],f[0],[f[1]]]},null],
+ y4d:[q=>{if(/pronoun/.test(q[1])){const p=pk(PR),a=pk(['hungry','tired','happy','cold','excited']),f=pk([[`${p[0]} said ${p[1]} was ${a}.`,2],[`When ${p[0]} got home, ${p[1]} was ${a}.`,4],[`${p[0]} smiled because ${p[1]} felt ${a}.`,3],[`Mum told ${p[0]} that ${p[1]} looked ${a}.`,4]]);return ['t',q[1],f[0],[f[1]]]}
+   const [d,n]=pk([['an','owl'],['the','moon'],['a','fox'],['that','bird'],['every','star'],['some','ducks']]),f=pk([[`I saw ${d} ${n}.`,2],[`${cap(d)} ${n} appeared.`,0],[`Yesterday we saw ${d} ${n}.`,3],[`We drew ${d} ${n} at school.`,2]]);return ['t',q[1],f[0],[f[1]]]},
+  q=>{if(!/possessive/.test(q[1]))return q;const pp=pk(['mine','yours','hers','his','ours','theirs']),o=pk(['bike','coat','book','ball']),f=pk([[`That ${o} is ${pp}.`,3],[`Is this ${o} ${pp}?`,3],[`The ${o} on the table is ${pp}.`,6],[`${cap(pp)} is the red ${o}.`,0]]);return ['t',q[1],f[0],[f[1]]]},null],
+ y4n:[null,q=>{if(!/main noun/.test(q[1]))return q;const [a,m,h,p]=pk(NPX),f=pk([[`the ${h} ${p}`,1],[`the ${a} ${h} ${p}`,2],[`the ${m} ${h} ${p}`,2],[`the ${a} ${m} ${h} ${p}`,3],[`a ${a} ${m} ${h}`,3],[`the ${h}`,1]]);return ['t',q[1],f[0],[f[1]]]},null],
+ y4r:[q=>{if(!/^Tap the adverb/.test(q[1]))return q;const fq=pk(FREQ),f=pk([[`We ${fq} walk to school.`,1],[`${cap(pk(['sometimes','often','usually']))} we walk to school.`,0],[`My dog ${fq} barks at the postman.`,2],[`On Fridays we ${fq} play football.`,3],[`Gran ${fq} bakes on Sundays.`,1]]);return ['t',q[1],f[0],[f[1]]]},null,null],
+ y5b:[q=>{if(/modal/.test(q[1])){const m=pk(MD),a=pk(ACT),f=pk([[`We ${m} ${a}.`,1],[`Tomorrow we ${m} ${a}.`,2],[`If it is sunny, we ${m} ${a}.`,5],[`My friends ${m} ${a}.`,2]]);return ['t',q[1],f[0],[f[1]]]}
+   const w=pk(['snow','rain','be sunny']),f=pk([[`${pk(['Perhaps','Maybe','Possibly'])} it will ${w}.`,0],[`It will ${pk(['probably','definitely','certainly','possibly'])} ${w}.`,2],[`I think it will ${pk(['probably','definitely','certainly'])} ${w} later.`,4]]);return ['t',q[1],f[0],[f[1]]]},
+  q=>{if(!/modal/.test(q[1]))return q;const m=pk(['should','must','could']),f=pk([[`You ${m} wear a helmet.`,1],[`On a bike, you ${m} wear a helmet.`,4],[`Everyone ${m} wear a helmet.`,1],[`When you ride, you ${m} wear a helmet.`,4]]);return ['t',q[1],f[0],[f[1]]]},
+  q=>{if(!/possibility/.test(q[1]))return q;const a=pk(['surely','probably','definitely','possibly','certainly']),f=pk([[`The bus is ${a} late again.`,3],[`${cap(a)} the bus is late again.`,0],[`We will ${a} miss the bus.`,2],[`It is ${a} going to rain.`,2]]);return ['t',q[1],f[0],[f[1]]]}],
+ y5r:[null,null,q=>{if(!/how much/.test(q[1]))return q;const d=pk(DEG),a=pk(['hard','steep','tricky','long']),n=pk(['test','climb','puzzle','path']),f=pk([[`The ${n} was ${d} ${a}.`,3],[`It was a ${d} ${a} ${n}.`,3],[`We found the ${n} ${d} ${a}.`,4],[`That ${n} looks ${d} ${a}!`,3],[`${cap(d)} ${a} ${n}s are fun.`,0]]);return ['t',q[1],f[0],[f[1]]]}],
+ y6n:[q=>{if(Math.random()<.5)return q;const pre=pk(['After lunch,','Last night,','Yesterday,','In the morning,','Suddenly,']),k=pre.split(' ').length,w=q[2].split(' ');w[0]=/^(The|A|An|My|Our)$/.test(w[0])?w[0].toLowerCase():w[0];return ['t',q[1],pre+' '+w.join(' '),q[3].map(i=>i+k)]},
+  q=>{if(Math.random()<.5)return q;const pre=pk(['After lunch,','Last night,','Yesterday,','In the morning,']),k=pre.split(' ').length,w=q[2].split(' ');w[0]=/^(The|A|An|My|Our)$/.test(w[0])?w[0].toLowerCase():w[0];return ['t',q[1],pre+' '+w.join(' '),q[3].map(i=>i+k)]},null]};
+Object.keys(GEN).forEach(id=>{const yr=+id[1];GEN[id]=GEN[id].map((g,l)=>()=>{let q=g();if(!q||q[0]!=='t')return q;const f=TAPX[id]&&TAPX[id][l];if(f)return f(q);return /^y\d[nvjrb]$/.test(id)&&yr<=3?wtFix(q,yr):q})});
+
 function qKey(q){return hsh(JSON.stringify(q.slice(0,4))).toString(36)}
 function buildRound(tid,lvl){const t=TM[tid],p=P(),key=tid+lvl;p.seen=p.seen||{};const seen=new Set(p.seen[key]||[]);
  const cand=[...t.q[lvl]],g=GEN[tid]&&GEN[tid][lvl];if(g)for(let i=0;i<60;i++){try{const q=g();if(q&&q[2]!=null)cand.push(q)}catch(e){}}
