@@ -78,3 +78,5 @@ footer nav{display:flex;gap:16px}footer a{color:#fff}
 @media(max-width:860px){.herogrid,.install{grid-template-columns:1fr}.herotext{padding-bottom:0}.lineup{margin-top:10px}.hero::after{height:90px}}
 @media(max-width:600px){.bar nav{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px 3px 8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.logo{gap:10px;text-shadow:0 2px 0 #2a1b12}.logo svg{flex:none;filter:drop-shadow(0 2px 0 #2a1b12)}
