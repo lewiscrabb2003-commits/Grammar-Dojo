@@ -1717,7 +1717,9 @@ function bestVoice(){const L=voiceList();if(!L.length)return null;const pick=DB.
  const sc=v=>(/en[-_]GB/i.test(v.lang)?40:/en[-_](AU|IE|NZ)/i.test(v.lang)?20:0)+VGOOD.reduce((a,r,i)=>a+(r.test(v.name)?30-i*8:0),0)+(v.localService?0:4);
  return L.slice().sort((a,b)=>sc(b)-sc(a))[0]}
 const VRATE={slow:.78,normal:.9};
-function speak(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const parts=(Array.isArray(t)?t:[t]).flatMap(x=>String(x).replace(/([.?!])\s+(?=[A-Z"'])/g,'$1\n').split('\n')).map(x=>x.trim()).filter(Boolean);const v=bestVoice();
+const SAYCAP=new Set(['sam','ben','mia','zara','tom','lily','raj','amy','leo','ava','monday','tuesday','wednesday','thursday','friday','saturday','sunday','london','paris','kent']);
+const sayFix=x=>String(x).replace(/\b[A-Za-z]+\b/g,w=>{const l=w.toLowerCase();return SAYCAP.has(l)?l[0].toUpperCase()+l.slice(1):w==='i'?'I':w});
+function speak(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const parts=(Array.isArray(t)?t:[t]).flatMap(x=>sayFix(x).replace(/([.?!])\s+(?=[A-Z"'])/g,'$1\n').split('\n')).map(x=>x.trim()).filter(Boolean);const v=bestVoice();
  parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=VRATE[DB.set.vrate]||.78;u.pitch=1;u.volume=1;speechSynthesis.speak(u)})}catch(e){}}
 
 /* ================= HELPERS ================= */
