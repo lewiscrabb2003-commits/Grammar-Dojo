@@ -497,6 +497,14 @@ input.ans{font-size:30px;flex:1;min-width:200px;max-width:420px}
 .pbtn.add .pstage{display:grid;place-items:center;background:repeating-linear-gradient(45deg,#fff8ea 0 10px,#fff3dc 10px 20px);border:3px dashed var(--line)}
 .pbtn.add .plus{font:800 60px/1 'Baloo 2','Baloo fb',system-ui,sans-serif;color:var(--red)}
 @media(max-width:480px){.plist{grid-template-columns:repeat(2,1fr);gap:12px}}
+.binchips{display:flex;flex-wrap:wrap;gap:6px}
+.chip.take{cursor:pointer;font:inherit;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);background:#fff;border-radius:999px;padding:4px 10px;box-shadow:0 2px 0 var(--ink)}
+.chip.take i{font-style:normal;font-weight:800;opacity:.6}
+.chip.take:active{transform:translateY(2px);box-shadow:none}
+.chip.good{background:#d3f9d8;border-color:var(--good)}
+.bin.full{cursor:default}
+.sortnow{gap:6px}.sleft{color:var(--soft);font-weight:600}
+.sorthint{text-align:center;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -1718,7 +1726,8 @@ function bestVoice(){const L=voiceList();if(!L.length)return null;const pick=DB.
  return L.slice().sort((a,b)=>sc(b)-sc(a))[0]}
 const VRATE={slow:.78,normal:.9};
 const SAYCAP=new Set(['sam','ben','mia','zara','tom','lily','raj','amy','leo','ava','monday','tuesday','wednesday','thursday','friday','saturday','sunday','london','paris','kent']);
-const sayFix=x=>String(x).replace(/\b[A-Za-z]+\b/g,w=>{const l=w.toLowerCase();return SAYCAP.has(l)?l[0].toUpperCase()+l.slice(1):w==='i'?'I':w});
+const SAYAS={mia:'Mee-ah'};
+const sayFix=x=>String(x).replace(/\b[A-Za-z]+\b/g,w=>{const l=w.toLowerCase();if(SAYAS[l])return SAYAS[l];return SAYCAP.has(l)?l[0].toUpperCase()+l.slice(1):w==='i'?'I':w});
 function speak(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const parts=(Array.isArray(t)?t:[t]).flatMap(x=>sayFix(x).replace(/([.?!])\s+(?=[A-Z"'])/g,'$1\n').split('\n')).map(x=>x.trim()).filter(Boolean);const v=bestVoice();
  parts.forEach(x=>{const u=new SpeechSynthesisUtterance(x);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=VRATE[DB.set.vrate]||.78;u.pitch=1;u.volume=1;speechSynthesis.speak(u)})}catch(e){}}
 
@@ -1795,7 +1804,10 @@ function vQuiz(){const Q=S.Q,c=S.cur,q=Q.list[Q.i],p=P(),t=Q.mode==='lvl'?TM[Q.t
  if(q[0]==='m'){const n=c.opts.length;body=`<div class="opts2 n${n}">${c.opts.map((o,k)=>`<button class="opt2${o.t.length<2?' mark':''}${k===2?' lt':''}" style="--oc:${OC[k%4]};--i:${k}" data-a="opt" data-v="${o.i}"><svg viewBox="0 0 24 24" class="shp" aria-hidden="true">${SH[k%4]}</svg><span>${esc(o.t)}</span></button>`).join('')}</div>`}
  else if(q[0]==='t')body=(q[3].length>1?`<p class="need"><b>${q[3].length} to find</b><span id="need">Found 0 of ${q[3].length}</span></p>`:'')+`<div class="toks">${q[2].split(' ').map((w,i)=>`<button class="tok" style="--i:${i}" data-a="tok" data-v="${i}">${esc(w)}</button>`).join('')}</div>`;
  else if(q[0]==='g'){const w=q[2].split(' ');body=`<div class="toks">${w.map((x,i)=>`<span class="w">${esc(x)}</span>${i<w.length-1||!/[.?!]$/.test(x)?`<button class="gap" data-a="gap" data-v="${i}" aria-label="Put the ${MARK[q[4]]} after ${esc(x)}"></button>`:''}`).join('')}</div>`}
- else if(q[0]==='s'){const it=q[3];body=`<div class="sortnow">${c.si<it.length?`<span class="chip big">${esc(it[c.si][0])}</span>`:''}</div><div class="bins">${q[2].map((k,i)=>`<button class="bin" data-a="bin" data-v="${i}"${c.si>=it.length?' disabled':''}><b>${esc(k)}</b><span>${c.placed[i].map(x=>`<span class="chip${x.ok?'':' bad'}">${esc(x.w)}</span>`).join('')}</span></button>`).join('')}</div>`}
+ else if(q[0]==='s'){const it=q[3],nx=it.findIndex((_,i)=>c.pl[i]<0),left=it.filter((_,i)=>c.pl[i]<0).length;
+  body=`<div class="sortnow">${nx>=0?`<span class="chip big">${esc(it[nx][0])}</span>${left>1?`<small class="sleft">${left-1} more after this</small>`:''}`:(c.done||c.chk)?'':`<button class="btn red big" data-a="sortchk">Check my sorting</button>`}</div>
+  <div class="bins">${q[2].map((k,b)=>`<div class="bin${nx<0||c.done?' full':''}" data-a="bin" data-v="${b}" role="button" tabindex="${nx<0||c.done?-1:0}" aria-disabled="${nx<0||c.done}" aria-label="Put it in: ${esc(k)}"><b>${esc(k)}</b><span class="binchips">${it.map(([w,cat],i)=>(c.done||c.chk)?(cat===b?`<span class="chip${c.pl[i]===cat?' good':' bad'}">${esc(w)}</span>`:''):(c.pl[i]===b?`<button class="chip take" data-a="unbin" data-v="${i}" aria-label="Take ${esc(w)} out">${esc(w)}<i aria-hidden="true">×</i></button>`:'')).join('')}</span></div>`).join('')}</div>
+  ${nx>=0&&it.some((_,i)=>c.pl[i]>=0)&&!(c.done||c.chk)?'<p class="hint sorthint">Changed your mind? Tap a word in a box to take it out.</p>':''}`}
  else if(q[0]==='y')body=`<form class="tyf" data-f="chk"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer"><button class="btn big">Check</button></form>`;
  else if(q[0]==='w')body=c.phase==='look'?`<div class="look">${esc(q[1])}</div><div class="lbar"><i id="lk"></i></div><div class="row"><button class="btn plain big" data-a="hear">${IC.spk} Hear it</button><button class="btn big" data-a="cover">Ready!</button></div>`:`<form class="tyf" data-f="chk"><input class="ans" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type the word"><button class="btn big">Check</button><button type="button" class="btn plain big" data-a="hear" aria-label="Hear it">${IC.spk}</button></form>`;
  return `<div class="card qscreen"><div class="qtop2"><button class="ibtn" data-a="quit" aria-label="Stop">${IC.x}</button>${top}<button class="ibtn flagb" data-a="flag" aria-label="Report a problem with this question" title="Something wrong with this question?">${IC.flag}</button></div><div class="qbody"><aside class="qstage"><div class="bubble" id="bub">${esc(c.bub)}</div>${hero(p.char,p.wear,{cls:'bob',id:'qhero'})}</aside><section class="qmain" id="qa"><div class="prompt2"><span>${fmt(pr)}</span><button class="ibtn" data-a="read" aria-label="Read the question aloud">${IC.spk}</button></div>${sn?`<div class="sent2">${fmt(sn)}</div>`:''}${body}<div class="fb2" id="fb" aria-live="polite"></div></section></div></div>`}
@@ -1885,7 +1897,7 @@ let MODT=0;function renderModal(){const h=vModal();if(!h&&mod.firstElementChild&
 
 /* ================= GAMEPLAY ================= */
 const LOOK=[4200,3200,2500];
-function newCur(){const q=S.Q.list[S.Q.i];S.cur={opts:q[0]==='m'?shuffle(q[2].map((t,i)=>({t,i}))):null,si:0,ok:true,placed:q[0]==='s'?q[2].map(()=>[]):null,phase:'look',read:false,done:false,found:[],bub:pick(CHEER)}}
+function newCur(){const q=S.Q.list[S.Q.i];S.cur={opts:q[0]==='m'?shuffle(q[2].map((t,i)=>({t,i}))):null,si:0,ok:true,placed:q[0]==='s'?q[2].map(()=>[]):null,pl:q[0]==='s'?q[3].map(()=>-1):null,phase:'look',read:false,done:false,found:[],bub:pick(CHEER)}}
 function afterQ(){const q=S.Q.list[S.Q.i],c=S.cur;
  if(q[0]==='w'&&c.phase==='look'){const ms=LOOK[S.Q.lvl]||3000,b=$('#lk');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(b){b.style.transition=`width ${ms}ms linear`;b.style.width='0%'}}));c.tm=setTimeout(cover,ms);if(!c.read){c.read=true;speak(q[1])}}
  else{const a=$('#ans');if(a&&!c.done)a.focus();const yq=S.Q.yr||(qMeta()&&TM[qMeta().tid]?TM[qMeta().tid].y:9);if((DB.set.read||(DB.set.rks1&&yq<=2))&&!c.read){c.read=true;readQ()}}}
@@ -1893,7 +1905,7 @@ function readQ(){const q=S.Q.list[S.Q.i],c=S.cur,clean=s=>s.replace(/_+/g,' blan
  const t=[q[0]==='w'?'Spell the word: '+q[1]+'.':clean(q[1])];
  if(q[0]==='m')c.opts.forEach((o,i)=>t.push((i===c.opts.length-1&&i>0?'Or: ':'')+(MARK[o.t]||o.t)+'.'));
  if(q[0]==='t'||q[0]==='g')t.push(q[2]);if(q[0]==='t'&&q[3].length>1)t.push('There are '+q[3].length+' words to find.');
- if(q[0]==='s'&&c.si<q[3].length)t.push(q[3][c.si][0]+'.');speak(t)}
+ if(q[0]==='s'&&c.si<q[3].length)t.push('The word is: '+q[3][c.si][0]+'.');speak(t)}
 function startRound(tid,lvl){const t=TM[tid],p=P();
  const list=buildRound(tid,lvl);save();
  stopTimers();S.Q={mode:'lvl',tid,lvl,yr:t.y,list,i:0,right:0,bonus:0,res:[],wasGold:(p.cups[tid]||0)>=3};newCur();S.scr='quiz';swap(()=>{render();window.scrollTo(0,0)})}
@@ -1922,8 +1934,10 @@ function pickTok(v){const q=cq(),c=S.cur;if(c.done)return;const w=q[2].split(' '
   const e=$('#need');if(e)e.textContent=`Found ${c.found.length} of ${q[3].length}`;if(c.found.length<q[3].length){sfx('tick');return}return finish(true)}
  finish(q[3].includes(n))}
 function pickGap(v){const q=cq();if(S.cur.done)return;const w=q[2].split(' ');$$('#qa .gap').forEach(b=>{b.disabled=true;if(+b.dataset.v===q[3]){b.textContent=q[4];b.classList.add('fill')}else if(b.dataset.v===v)b.classList.add('wrong')});answer(+v===q[3],`The ${MARK[q[4]]} goes after "${w[q[3]]}".`)}
-function bin(k){const q=cq(),c=S.cur;if(c.done||c.si>=q[3].length)return;const [w,cat]=q[3][c.si],ok=+k===cat;if(!ok)c.ok=false;c.placed[cat].push({w,ok});c.si++;
- if(c.si>=q[3].length){render();answer(c.ok,'The red words were in the wrong group – they have been moved to the right one.')}else{sfx(ok?'tick':'bad');render()}}
+const sortNext=c=>{const i=c.pl.indexOf(-1);c.si=i<0?c.pl.length:i};
+function bin(k){const q=cq(),c=S.cur;if(c.done)return;const i=c.pl.indexOf(-1);if(i<0)return;c.pl[i]=+k;sortNext(c);sfx('click');render();if(c.si<q[3].length&&(DB.set.read||DB.set.rks1&&(S.Q.yr||9)<=2))speak(q[3][c.si][0])}
+function unbin(i){const c=S.cur;if(!c||c.done)return;c.pl[+i]=-1;sortNext(c);sfx('click');render()}
+function sortChk(){const q=cq(),c=S.cur;if(c.done||c.pl.indexOf(-1)>=0)return;c.ok=q[3].every(([w,cat],i)=>c.pl[i]===cat);c.chk=true;render();answer(c.ok,'The red words were in the wrong box – they have been moved to the right one.')}
 function chkTyped(){const q=cq(),c=S.cur;if(c.done)return;const inp=$('#ans');if(!inp)return;const v=norm(inp.value);if(!v){inp.focus();return}
  const target=q[0]==='w'?q[1]:q[2],ok=v===norm(target);inp.disabled=true;inp.classList.add(ok?'right':'wrong');$$('#qa .tyf .btn').forEach(b=>{if(!b.dataset.a)b.disabled=true});
  answer(ok,(q[0]==='w'?'It is spelt: ':'The answer is: ')+target)}
@@ -2021,7 +2035,7 @@ function act(a,v,el){const p=P();
  case 'year':S.yr=+v;go('year');break;
  case 'lvl':{const [tid,l]=v.split(':'),h=p.cups[tid]||0;if(+l===0||h>=+l||DB.set.all){S.yr=TM[tid].y;startRound(tid,+l)}break}
  case 'challenge':startChallenge(S.yr);break;
- case 'opt':pickOpt(v);break;case 'tok':pickTok(v);break;case 'gap':pickGap(v);break;case 'bin':bin(v);break;
+ case 'opt':pickOpt(v);break;case 'tok':pickTok(v);break;case 'gap':pickGap(v);break;case 'bin':if(el.getAttribute('aria-disabled')!=='true')bin(v);break;case 'unbin':unbin(v);break;case 'sortchk':sortChk();break;
  case 'next':nextQ();break;case 'cover':cover();break;
  case 'hear':speak(cq()[1]);break;case 'read':readQ();break;
  case 'quit':save();go(S.Q&&S.Q.mode==='fix'?'home':'year');break;
@@ -2069,7 +2083,7 @@ function act(a,v,el){const p=P();
  }}
 document.addEventListener('click',e=>{if(S.menu&&!e.target.closest('.sndw')){S.menu=false;bar.innerHTML=vBar()}const b=e.target.closest('[data-a]');if(!b||b.disabled)return;S.tap=b;if(b.dataset.a==='bg'&&e.target!==b)return;act(b.dataset.a,b.dataset.v||'',b)});
 document.addEventListener('pointerdown',()=>startMusic(),{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.menu){S.menu=false;bar.innerHTML=vBar();return}if(!S.modal&&S.scr==='quiz'&&S.cur&&!S.cur.done&&/^[1-6]$/.test(e.key)&&!(e.target.matches&&e.target.matches('input,textarea'))){const q=cq(),n=+e.key-1;const bs=q[0]==='m'?$$('#qa .opt2'):q[0]==='s'?$$('#qa .bin'):[];if(bs[n]&&!bs[n].disabled){e.preventDefault();bs[n].click();return}}
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('bin')){e.preventDefault();e.target.click();return}if(e.key==='Escape'&&S.menu){S.menu=false;bar.innerHTML=vBar();return}if(!S.modal&&S.scr==='quiz'&&S.cur&&!S.cur.done&&/^[1-6]$/.test(e.key)&&!(e.target.matches&&e.target.matches('input,textarea'))){const q=cq(),n=+e.key-1;const bs=q[0]==='m'?$$('#qa .opt2'):q[0]==='s'?$$('#qa .bin'):[];if(bs[n]&&!bs[n].disabled&&bs[n].getAttribute('aria-disabled')!=='true'){e.preventDefault();bs[n].click();return}}
  if(e.key==='Escape'&&S.modal){if(S.modal==='unlock')act('unext','');else{S.modal='';renderModal()}}else if(e.key==='Enter'&&!S.modal&&S.scr==='quiz'&&S.cur&&S.cur.done&&$('#nextb')&&document.activeElement!==$('#nextb')){e.preventDefault();nextQ()}});
 document.addEventListener('change',e=>{if(e.target.id==='vsel'){DB.set.voice=e.target.value;save();speak('Hello! This is my reading voice.');return}if(e.target.id==='restore'&&e.target.files[0]){const f=e.target.files[0];f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.profiles))throw 0;let n=0;d.profiles.forEach(o=>{if(o&&o.name&&Array.isArray(o.own)){addProfile(o);n++}});if(Array.isArray(d.flags))d.flags.forEach(x=>{if(!DB.flags.some(y=>y.k===x.k))DB.flags.push(x)});save();toast(n+' player'+(n===1?'':'s')+' restored');render();S.modal='teach';renderModal()}).catch(()=>toast('That file is not a Grammar Dojo backup'));return}
  const k=e.target.dataset&&e.target.dataset.s;if(!k)return;DB.set[k]=e.target.checked;save();if(k==='music')DB.set.music?startMusic():stopMusic();if(k==='big'||k==='dys'||k==='shop'||k==='all'||k==='obj'){const m=S.modal;S.modal='';render();S.modal=m;renderModal()}else bar.innerHTML=vBar()});
