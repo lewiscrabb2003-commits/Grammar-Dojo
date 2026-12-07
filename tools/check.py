@@ -30,7 +30,7 @@ async def main():
     src = open(SRC, encoding='utf-8').read()
     if HOOK not in src:
         print('FAIL: test hook line not found'); sys.exit(1)
-    src = src.replace(HOOK, HOOK + "window.__T={GEN,TM,Y,TIP,IT,ITM,AN,hero,HAT,EYE,NECK,HELD,PET,BG,S,P,cq};\n", 1)
+    src = src.replace(HOOK, HOOK + "window.__T={GEN,TM,Y,TIP,IT,ITM,AN,hero,HAT,EYE,NECK,HELD,PET,BG,S,P,cq};window.__L={noun:[...W2N,...W2O,...W2TH,...Y1N,...Y1AN,...Y1T,...Y3NN,...Y3TH,...NO,...W2PR,...COMN,...ANIM,...THG,...CONC,...ABS],verb:[...W2V3,...W2VP,...W2TV,...W2VB,...Y1V,...Y1VB,...VB],adjective:[...W2AJ,...Y1A,...Y3AJ,...Y3TA,...AJ],adverb:[...AVL,...ATP,...APLACE,...AMAN,...FREQ,...WHEN],preposition:[...PL,...TP,...Y3PL]};\n", 1)
     tmp = os.path.join(tempfile.mkdtemp(), 'check.html'); open(tmp, 'w', encoding='utf-8').write(src)
     fails = []
     async with async_playwright() as p:
@@ -40,6 +40,9 @@ async def main():
         await pg.goto('file://' + tmp); await pg.wait_for_timeout(500)
         res = await pg.evaluate(CHECK_JS)
         fails += res['bad']
+        cbad = await pg.evaluate(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content_check.js'), encoding='utf-8').read())
+        print(f'content checks: {len(cbad)} problem(s)')
+        fails += cbad
         print(f"checked {res['n']} questions and {res['r']} character/item drawings")
         # smoke test: new player, play a round answering by keyboard/clicks, reach results
         await pg.evaluate("localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
@@ -56,6 +59,6 @@ async def main():
         fails += ['page error: ' + e for e in errs]
         await b.close()
     if fails:
-        print(f'FAIL ({len(fails)}):'); [print(' -', f) for f in fails[:60]]; sys.exit(1)
+        print(f'FAIL ({len(fails)}):'); [print(' -', f) for f in fails[:200]]; sys.exit(1)
     print('ALL CHECKS PASSED')
 asyncio.run(main())
