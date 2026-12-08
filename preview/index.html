@@ -1117,6 +1117,352 @@ const TAPX={
  y5r:[null,null,q=>{if(!/how much/.test(q[1]))return q;const d=pk(DEG),[n,a]=pk([['test','hard'],['test','tricky'],['test','long'],['climb','steep'],['climb','hard'],['puzzle','tricky'],['puzzle','hard'],['path','steep'],['path','long']]),f=pk([[`The ${n} was ${d} ${a}.`,3],...(d==='quite'?[]:[[`It was ${/^[aeiou]/.test(d)?'an':'a'} ${d} ${a} ${n}.`,3]]),[`We found the ${n} ${d} ${a}.`,4],[`That ${n} looks ${d} ${a}!`,3],[`${cap(d)} ${a} ${n}s are fun.`,0],[`We were all ${d} hungry after the ${n}.`,3],[`${cap(d)} tired, we finally sat down.`,0],[`My friends said the ${n} was ${d} ${a}.`,6]]);return ['t',q[1],f[0],[f[1]]]}],
  y6n:[q=>{if(Math.random()<.3)return q;if(Math.random()<.4)return ['t',q[1],q[2].replace(/\.$/,'')+' '+pk(['yesterday','after lunch','this morning','last night','at the weekend'])+'.',q[3]];const pre=pk(['After lunch,','Last night,','Yesterday,','In the morning,','Suddenly,']),k=pre.split(' ').length,w=q[2].split(' ');w[0]=/^(The|A|An|My|Our)$/.test(w[0])?w[0].toLowerCase():w[0];return ['t',q[1],pre+' '+w.join(' '),q[3].map(i=>i+k)]},
   q=>{if(Math.random()<.3)return q;if(Math.random()<.45)return ['t',q[1],q[2].replace(/\.$/,'')+' '+pk(['yesterday','after lunch','this morning','last night','at the weekend'])+'.',q[3]];const pre=pk(['After lunch,','Last night,','Yesterday,','In the morning,']),k=pre.split(' ').length,w=q[2].split(' ');w[0]=/^(The|A|An|My|Our)$/.test(w[0])?w[0].toLowerCase():w[0];return ['t',q[1],pre+' '+w.join(' '),q[3].map(i=>i+k)]},null]};
+/* ================= YEAR 5 & 6 UPGRADE (richer vocabulary, SATs-style at Year 6 level 3) ================= */
+(()=>{
+ Object.keys(TAPX).filter(k=>/^y[56]/.test(k)).forEach(k=>delete TAPX[k]);
+ const P=pk,N=pkn,M=mc,lc=s=>/^(Roman|Darwin|Priya|Hadrian)/.test(s)?s:s[0].toLowerCase()+s.slice(1);
+ const T=(pr,s)=>{const w=[],a=[];let on=false;s.split(' ').forEach((tok,i)=>{let t=tok;if(t.startsWith('[')){on=true;t=t.slice(1)}const m=t.match(/\]([^\]]*)$/),e=!!m;if(e)t=t.slice(0,m.index)+m[1];if(on)a.push(i);w.push(t);if(e)on=false});return ['t',pr,w.join(' '),a]};
+ const G=(pr,s,mk)=>{const w=s.split(' '),i=w.indexOf('^');w.splice(i,1);return ['g',pr,w.join(' '),i-1,mk]};
+ const one2=fs=>P(fs)();
+ const FILL=['ancient','circular','musical','wooden','northern','liquid','annual','metallic'];
+
+ /* ---------- Y5 RELATIVE CLAUSES ---------- */
+ const REL=[['The archaeologist _ discovered the tomb was interviewed on the news.','who',['which','whose']],
+  ['The scroll, _ was written in Latin, was over two thousand years old.','which',['who','where']],
+  ['Pompeii is the Roman town _ thousands of people were buried in ash.','where',['which','whose']],
+  ['The astronaut, _ helmet had cracked, returned to the spacecraft.','whose',['who','which']],
+  ['I will never forget the evening _ we saw the northern lights.','when',['where','which']],
+  ['The rainforest, _ is home to millions of species, is shrinking every year.','which',['who','where']],
+  ['The botanist _ collected these seeds travelled across Brazil.','who',['which','whose']],
+  ['The Victorian factory _ the children worked was dark and dangerous.','where',['which','who']],
+  ['The detective, _ instincts were rarely wrong, examined the footprints.','whose',['who’s','which']],
+  ['The summer _ the river flooded is still remembered in the village.','when',['where','which']],
+  ['The evacuees _ arrived on the first train looked exhausted.','who',['which','whose']],
+  ['The lighthouse, _ had guided ships for centuries, was finally switched off.','which',['who','where']],
+  ['The girl _ painting won the competition was only nine.','whose',['who','who’s']],
+  ['The museum _ the dinosaur skeleton is displayed opens at ten.','where',['which','when']],
+  ['The year _ the Great Fire broke out was 1666.','when',['where','which']],
+  ['Darwin, _ voyage lasted five years, collected thousands of specimens.','whose',['who','which']]];
+ const relTap=()=>{const [s,a]=P(REL);return T('Tap the relative pronoun.',s.replace('_','['+a+']'))};
+ const RC=[['The volcano','which erupted last spring','is quiet again.',['spring','volcano']],['The scientist','who discovered the comet','gave a talk at our school.',['comet','school']],
+  ['The village','where my grandparents grew up','has a tiny harbour.',['grandparents','harbour']],['The knight','whose shield was dented','refused to give up.',['shield','knight']],
+  ['The map','that we found in the attic','showed a hidden tunnel.',['attic','tunnel']],['The day','when the results arrived','was full of nerves.',['results','nerves']],
+  ['The teacher','who once climbed Kilimanjaro','showed us her photographs.',['Kilimanjaro','photographs']],['The bridge','which the Romans built','is still standing.',['Romans','bridge']],
+  ['The fossil','that Amara found on the beach','was millions of years old.',['beach','Amara']],['The pilot','whose plane landed safely','was praised for her skill.',['plane','skill']],
+  ['The tunnel','that the prisoners dug','led to the forest.',['prisoners','forest']],['The girl','whose kite got stuck','climbed the oak tree.',['kite','tree']]];
+ const NOTREL=['When the bell rang, the class lined up quietly.','Because the river flooded, the road was closed.','Although it was late, the crew kept working.','The explorers set up camp before the storm arrived.','If the volcano erupts, the village must be evacuated.','Which coat belongs to you?'];
+ GEN.y5a=[
+  ()=>one2([()=>{const [s,a,w]=P(REL);return M(`Choose the relative pronoun.\n${s}`,a,w)},relTap]),
+  ()=>one2([()=>{const [a,b,c]=P(RC);return M(`Find the relative clause.\n${a} ${b} ${c}`,b,[a,c.replace(/\.$/,'')])},
+   ()=>{const [a,b,c]=P(RC);return T('Tap all the words in the relative clause.',`${a} [${b}] ${c}`)},
+   ()=>{const [a,b,c,d]=P(RC),n=a.split(' ').slice(-1)[0];return M(`Which noun does the relative clause describe?\n${a} ${b} ${c}`,n,d.filter(x=>x!==n).concat(d.includes(n)?[c.replace(/\.$/,'').split(' ').slice(-1)[0]]:[]).slice(0,2))},
+   relTap]),
+  ()=>one2([()=>{const [a,b,c]=P(RC);return M('Which sentence contains a relative clause?',`${a} ${b} ${c}`,N(NOTREL,2))},
+   ()=>M('Which sentence contains a relative clause with the relative pronoun left out?',P(['The book I borrowed was fascinating.','The cake we baked won first prize.','The film we watched was terrifying.','The song she wrote went viral.']),N(['The book was fascinating, so I borrowed it.','When we baked the cake, it won first prize.','Although the film was long, we watched it all.','She wrote a song because she was bored.'],2)),
+   ()=>{const x=P([['Darwin, whose voyage lasted five years, collected thousands of specimens.','Darwin whose voyage lasted five years, collected thousands of specimens.','Darwin, whose voyage lasted five years collected thousands of specimens.'],
+    ['The lighthouse, which had guided ships for centuries, was switched off.','The lighthouse which had guided ships for centuries, was switched off.','The lighthouse, which had guided ships, for centuries was switched off.'],
+    ['Boudicca, who led the Iceni tribe, fought the Romans.','Boudicca who led the Iceni tribe, fought the Romans.','Boudicca, who led the Iceni, tribe fought the Romans.']]);return M('Which sentence is punctuated correctly?',x[0],x.slice(1))},
+   ()=>M('In which sentence is “which” a relative pronoun?',P(['The vase, which was cracked, was still valuable.','The volcano, which had been silent, suddenly rumbled.']),N(['Which vase is the most valuable?','Which way is the museum?','I cannot decide which film to watch.'],2))])];
+ TM.y5a.q=[[],[],[]];
+
+ /* ---------- Y5 MODAL VERBS & POSSIBILITY ---------- */
+ const MODT=['Visitors [must] not touch the ancient pottery.','The comet [might] be visible from Earth tonight.','Scientists [could] discover a cure within the next ten years.',
+  'Passengers [should] remain seated until the plane has stopped.','If the storm continues, the ferry [will] not sail.','Without water, the seedlings [would] wilt within days.',
+  '[May] I borrow your atlas for the project?','The new bridge [can] support forty tonnes.','In an emergency, the crew [must] follow the captain’s instructions.',
+  'Archaeologists believe the tunnel [may] lead to a hidden chamber.'];
+ const MODM=[['Pupils _ wear goggles during science experiments.','must',['might','could'],'a rule'],['It _ rain later, but the forecast is uncertain.','might',['must','will'],'a possibility'],
+  ['“Yes, you _ leave the table now,” said Dad, “thank you for asking.”','may',['must','would'],'permission'],['The museum _ open at nine tomorrow, as it always does.','will',['might','could'],'certainty'],
+  ['Explorers _ always tell someone where they are going.','should',['might','could'],'advice']];
+ const CERT=['definitely','certainly','undoubtedly','clearly','obviously'],POSS=['perhaps','possibly','maybe','probably'];
+ GEN.y5b=[
+  ()=>one2([()=>T('Tap the modal verb.',P(MODT)),()=>{const [s,a,w]=P(MODM);return M(`Choose the modal verb that fits best.\n${s}`,a,w)}]),
+  ()=>one2([()=>srt('Certain or not certain?',['Certain','Not certain'],N(CERT,2),N(POSS,2)),
+   ()=>T('Tap the adverb of possibility.',P(['The ancient manuscript is [undoubtedly] the oldest in the library.','The explorers will [probably] reach the summit before dusk.','[Perhaps] the treasure was buried beneath the oak tree.','The detective was [certainly] closer to solving the case.','The missing letter was [possibly] destroyed in the fire.','The volcano will [definitely] erupt again one day.'])),
+   ()=>{const [s,a,w,k]=P(MODM);return M(`Which modal verb shows ${k}?\n${s}`,a,w)}]),
+  ()=>one2([()=>M('Which sentence shows the event is LEAST likely?',P(['The expedition might find water.','The expedition could possibly find water.']),['The expedition will find water.','The expedition will probably find water.']),
+   ()=>M('Which sentence shows the event is MOST certain?','The ferry will definitely leave at noon.',['The ferry might leave at noon.','The ferry should probably leave at noon.']),
+   ()=>T('Tap all the modal verbs.',P(['Although we [could] leave now, we [should] wait for the others.','You [must] finish the experiment before you [can] go outside.','If the bridge collapses, the villagers [will] need a boat, so they [might] build one.','The scientists [may] find a cure, but it [could] take years.','Visitors [must] wear a helmet, and they [should] stay on the path.','If you [can] hear the thunder, you [should] move indoors.','The ship [would] have sunk if the crew had not acted quickly.'])),
+   ()=>M('Which word is NOT a modal verb?\nPerhaps we could visit the castle if it might stay dry.','perhaps',['could','might'])])];
+ TM.y5b.q=[[],[],[]];
+
+ /* ---------- Y5 PARENTHESIS ---------- */
+ const APS=[['Mount Vesuvius','an active volcano in southern Italy','last erupted in 1944'],['The Great Fire of London','which began in a bakery on Pudding Lane','destroyed thousands of homes'],
+  ['Charles Darwin','a naturalist who sailed around the world','developed the theory of evolution'],['The Amazon rainforest','often called the lungs of the planet','produces vast amounts of oxygen'],
+  ['Our headteacher','a keen marathon runner','announced the charity race'],['The Titanic','described as unsinkable','sank on its first voyage'],
+  ['Boudicca','queen of the Iceni tribe','led a rebellion against the Romans'],['The mysterious parcel','wrapped in brown paper and string','sat unopened on the doorstep'],
+  ['Grandad','who served in the navy','tells extraordinary stories'],['Florence Nightingale','known as the Lady with the Lamp','transformed hospital care'],
+  ['The evacuees','most of whom had never seen a farm','stared at the cows in amazement'],['Jupiter','the largest planet in our solar system','has dozens of moons'],
+  ['Our class trip','postponed twice because of snow','finally took place in March']];
+ const pr3=()=>P(APS);
+ GEN.y5c=[
+  ()=>one2([()=>{const [s,p,v]=pr3();return T('Tap the first word inside the brackets.',`${s} [(${p.split(' ')[0]}] ${p.split(' ').slice(1).join(' ')}) ${v}.`.replace(' ) ',') '))},
+   ()=>{const [s,p,v]=pr3(),w=p.split(' ');return T('Tap the last word inside the dashes.',`${s} – ${w.slice(0,-1).join(' ')} [${w.slice(-1)[0]}] – ${v}.`.replace('–  [','– ['))},
+   ()=>{const [s,p,v]=pr3();return M(`Which part is the parenthesis?\n${s}, ${p}, ${v}.`,p,[s,v])}]),
+  ()=>one2([()=>{const [s,p,v]=pr3();return G('Where does the FIRST comma go?',`${s} ^ ${p}, ${v}.`,',')},
+   ()=>{const [s,p,v]=pr3();return G('Where does the SECOND comma go?',`${s}, ${p} ^ ${v}.`,',')},
+   ()=>{const [s,p,v]=pr3();return M('Which sentence uses dashes correctly?',`${s} – ${p} – ${v}.`,[`${s} – ${p} ${v} –.`,`– ${s} ${p} – ${v}.`])},
+   ()=>{const [s,p,v]=pr3();return M('Take out the parenthesis. What is left?',`${s} ${v}.`,[`${s} ${p}.`,`${cap(p)} ${v}.`])}]),
+  ()=>one2([()=>{const [s,p,v]=pr3(),w=p.split(' ');return M('Which sentence uses brackets correctly?',`${s} (${p}) ${v}.`,[`${s} (${w.slice(0,-1).join(' ')}) ${w.slice(-1)[0]} ${v}.`,`(${s} ${p}) ${v}.`])},
+   ()=>{const [s,p,v]=pr3(),vw=v.split(' ');return M('Which sentence uses commas for parenthesis correctly?',`${s}, ${p}, ${v}.`,[`${s}, ${p} ${vw[0]}, ${vw.slice(1).join(' ')}.`,`${s} ${p}, ${v}.`])},
+   ()=>M('Which sentence does NOT contain parenthesis?',P(['The volcano erupted without warning last spring.','Grandad tells extraordinary stories about the navy.','The parcel sat unopened on the doorstep all day.']),N(APS,2).map(([s,p,v])=>`${s} (${p}) ${v}.`)),
+   ()=>{const [s,p,v]=pr3();return G('Where should the missing bracket go?',`${s} (${p} ^ ${v}.`,')')}])];
+ TM.y5c.q=[[],[],[]];
+
+ /* ---------- Y5 PREFIXES & SUFFIXES FOR VERBS ---------- */
+ const SUF=[['pure','purify',['purely','purity']],['simple','simplify',['simply','simplicity']],['solid','solidify',['solidly','solidity']],['active','activate',['actively','activity']],
+  ['modern','modernise',['modernity','modernly']],['apology','apologise',['apologetic','apologetically']],['real','realise',['really','reality']],['critic','criticise',['critical','criticism']],
+  ['class','classify',['classic','classical']],['short','shorten',['shortly','shortage']],['dark','darken',['darkly','darkness']],['wide','widen',['widely','width']],
+  ['origin','originate',['original','originally']],['memory','memorise',['memorial','memorable']],['glory','glorify',['glorious','gloriously']],['motive','motivate',['motivation','motivational']],
+  ['symbol','symbolise',['symbolic','symbolically']],['intense','intensify',['intensely','intensity']],['strength','strengthen',['strong','strongly']],['beauty','beautify',['beautiful','beautifully']]];
+ const CTXV=[['The council plans to _ the old railway station. (modern)','modernise',['modernity','modernly']],['Adding salt will _ the flavour of the soup. (intense)','intensify',['intensely','intensity']],
+  ['Engineers had to _ the bridge before the heavy trains crossed. (strength)','strengthen',['strong','strongly']],['Scientists _ animals into groups such as mammals and reptiles. (class)','classify',['classic','classical']],
+  ['The new park will _ the town centre. (beauty)','beautify',['beautiful','beautifully']],['Can you _ the instructions so that younger children understand them? (simple)','simplify',['simply','simplicity']],
+  ['Actors must _ hundreds of lines before opening night. (memory)','memorise',['memorial','memorable']],['The road was too narrow, so workers began to _ it. (wide)','widen',['widely','width']]];
+ const PRE=[['frost','de','We had to _ the freezer before the holidays.'],['code','de','The spies worked through the night to _ the secret message.'],['inform','mis','The confusing leaflet seemed to _ visitors about the opening times.'],
+  ['qualify','dis','Breaking the rules could _ the whole team.'],['heat','over','If the engine starts to _, pull over immediately.'],['build','re','After the earthquake, the villagers began to _ their homes.'],
+  ['understand','mis','Read the question carefully so that you do not _ it.'],['load','over','Do not _ the lifeboat or it may sink.'],['trace','re','The explorers had to _ their route through the jungle.'],
+  ['obey','dis','Anyone who chooses to _ the referee will be sent off.'],['spell','mis','It is easy to _ the word “necessary”.'],['value','de','A long scratch would _ the antique table.']];
+ const PFXS=['de','dis','mis','over','re'];
+ GEN.y5d=[
+  ()=>one2([()=>{const [w,p,s]=P(PRE);return M(`Which prefix completes the verb?\n${s.replace('_','_'+w)}`,p,N(PFXS.filter(x=>x!==p),2))},
+   ()=>{const x=P([['de','remove or reverse'],['dis','the opposite of'],['mis','wrongly'],['over','too much'],['re','again']]);return M(`Which prefix means “${x[1]}”?`,x[0]+'-',N(PFXS.filter(y=>y!==x[0]),2).map(y=>y+'-'))}]),
+  ()=>one2([()=>{const [r,v,w]=P(SUF);return M(`Which word is a VERB made from “${r}”?`,v,w)},()=>{const [r,v]=P(SUF);return M(`Which suffix turns “${r}” into a verb?`,'-'+v.match(/(ify|ise|ate|en)$/)[1],N(['-ify','-ise','-ate','-en'].filter(x=>x!=='-'+v.match(/(ify|ise|ate|en)$/)[1]),2))}]),
+  ()=>one2([()=>{const [s,a,w]=P(CTXV);return M(`Choose the correct word.\n${s}`,a,w)},()=>{const [w,p,s]=P(PRE);return M(`Choose the correct verb.\n${s}`,p+w,N(PFXS.filter(x=>x!==p),2).map(x=>x+w))}])];
+ TM.y5d.q=[[],[],[]];
+
+ /* ---------- Y5 ADJECTIVES ---------- */
+ const ADJ5=[['danger','dangerous',['dangerously','endanger']],['mystery','mysterious',['mysteriously','mysteries']],['caution','cautious',['cautiously','cautioned']],
+  ['courage','courageous',['courageously','encourage']],['nature','natural',['naturally','naturalist']],['magic','magical',['magically','magician']],['comfort','comfortable',['comfortably','comforter']],
+  ['create','creative',['creatively','creation']],['destroy','destructive',['destruction','destructively']],['rely','reliable',['reliably','reliance']],['fury','furious',['furiously','infuriate']],
+  ['ambition','ambitious',['ambitiously','ambitions']],['persuade','persuasive',['persuasion','persuasively']],['decide','decisive',['decision','decisively']],['expense','expensive',['expensively','expenditure']]];
+ const SHADE5=[['content','delighted','ecstatic'],['uneasy','anxious','terrified'],['damp','soaked','drenched'],['peckish','hungry','ravenous'],['dim','gloomy','pitch-black'],
+  ['tired','weary','exhausted'],['interested','fascinated','spellbound'],['annoyed','angry','livid'],['small','tiny','microscopic'],['big','enormous','colossal']];
+ const PREC=[['The old house looked _ in the moonlight, with its broken windows and creaking gate.','eerie',['cheerful','spotless']],['After the long hike, the walkers were _ and could barely stand.','exhausted',['energetic','refreshed']],
+  ['The _ detective noticed a tiny scratch on the window frame.','observant',['careless','forgetful']],['The ice on the pond was too _ to walk on safely.','fragile',['sturdy','solid']],
+  ['Our neighbour is very _; she always shares vegetables from her garden.','generous',['selfish','greedy']],['The _ storm tore the roofs off several houses.','ferocious',['gentle','mild']],
+  ['Because the bridge looked unsafe, the explorer was _ to cross it.','reluctant',['eager','delighted']],['The _ scientist checked every measurement three times.','meticulous',['careless','hasty']],
+  ['The _ crowd cheered as the runners crossed the finish line.','jubilant',['silent','gloomy']],['Water is _ in the desert, so every drop is precious.','scarce',['plentiful','abundant']]];
+ const ADJT=['The [ancient] map, which was [fragile] and [yellowed,] showed a [hidden] cave.','Although the path was [steep,] the [determined] climbers reached the [snowy] summit.',
+  'The [mysterious] stranger seemed [nervous] as he handed over the [heavy] parcel.','Beneath the [murky] water, a [colossal] creature waited.',
+  'The museum was [crowded,] [noisy] and surprisingly [warm.]','[Exhausted] but [triumphant,] the [young] runner lifted the trophy.','The [rickety] bridge swayed above the [rushing] river.',
+  'The [vast] desert seemed [endless] to the [thirsty] travellers.','The [gloomy] cellar smelled [damp] and [musty.]','A [cunning] fox crept past the [sleeping] hens.','The [elderly] professor was [famous] for her [brilliant] lectures.','Although the soup was [lukewarm,] the [hungry] soldiers ate it gratefully.','The [crumbling] castle stood on a [lonely] hill.','Our [enthusiastic] class was [eager] to visit the [Roman] villa.'];
+ GEN.y5j=[
+  ()=>{const [r,a,w]=P(ADJ5);return M(`Which word is the ADJECTIVE made from “${r}”?`,a,w)},
+  ()=>one2([()=>{const s=P(SHADE5),k=P([0,2]);return M(`Which word is the ${k?'STRONGEST':'WEAKEST'}?`,s[k],k?[s[0],s[1]]:[s[1],s[2]])},
+   ()=>{const s=P(SHADE5);return M('Which order goes from weakest to strongest?',s.join(', '),[[s[2],s[1],s[0]].join(', '),[s[1],s[0],s[2]].join(', ')])},
+   ()=>{const [s,a,w]=P(PREC);return M(`Choose the most precise adjective.\n${s}`,a,w)}]),
+  ()=>T('Tap all the adjectives.',P(ADJT))];
+ TM.y5j.q=[[],[],[]];
+
+ /* ---------- Y5 NOUNS ---------- */
+ const ABS5=['curiosity','determination','justice','democracy','anxiety','generosity','ambition','loyalty','wisdom','patience','bravery','disappointment','freedom','courage'],
+  CON5=['telescope','volcano','fossil','parchment','cathedral','satellite','compass','glacier','helmet','microscope','lantern','canoe'];
+ const ABST=['The explorers showed great [determination] as they crossed the glacier.','Her [curiosity] led her to open the dusty chest.','Mia could not hide her [disappointment] when the bus left without her.',
+  'With great [patience,] the scientist adjusted the telescope.','The firefighter was praised for her [bravery.]','The actors felt [anxiety] as the curtain rose.','Their [friendship] began at a chess club.',
+  'The knight swore his [loyalty] to the queen.'];
+ const NOM5=[['decide','decision',['decisive','decisively']],['explain','explanation',['explanatory','explained']],['generous','generosity',['generously','generate']],['brave','bravery',['bravely','braver']],
+  ['imagine','imagination',['imaginative','imaginary']],['free','freedom',['freely','freer']],['persuade','persuasion',['persuasive','persuasively']],['ignore','ignorance',['ignorant','ignored']],
+  ['accurate','accuracy',['accurately','inaccurate']],['responsible','responsibility',['responsibly','irresponsible']],['agree','agreement',['agreeable','agreed']],['patient','patience',['patiently','impatient']]];
+ const COLL5=[['a _ of bees','swarm',['pride','pod']],['a _ of lions','pride',['swarm','flock']],['a _ of whales','pod',['herd','pack']],['a _ of owls','parliament',['shoal','troop']],
+  ['a _ of crows','murder',['gaggle','herd']],['a _ of fish','shoal',['pride','colony']],['a _ of ants','colony',['pod','litter']],['a _ of monkeys','troop',['pod','shoal']],['a _ of wolves','pack',['pod','gaggle']],['a _ of geese','gaggle',['pride','troop']]];
+ GEN.y5n=[
+  ()=>one2([()=>srt('Concrete or abstract noun?',['Concrete','Abstract'],N(CON5,2),N(ABS5,2)),()=>M('Which noun is ABSTRACT?',P(ABS5),N(CON5,2))]),
+  ()=>one2([()=>{const [s,a,w]=P(COLL5);return M(`Choose the collective noun.\n${s}`,a,w)},()=>T('Tap the abstract noun.',P(ABST))]),
+  ()=>one2([()=>{const [r,n,w]=P(NOM5);return M(`Which word is the NOUN made from “${r}”?`,n,w)},()=>T('Tap the abstract noun.',P(ABST))])];
+ TM.y5n.q=[[],[],[]];
+
+ /* ---------- Y5 ADVERBS & ADVERBIALS ---------- */
+ const ADVL5=[['Later that evening','t'],['Three hundred years ago','t'],['Moments later','t'],['As the sun began to set','t'],['Before the first light of dawn','t'],
+  ['Deep beneath the ocean','p'],['In the heart of the rainforest','p'],['High above the city','p'],['Somewhere in the distance','p'],['Across the frozen lake','p'],
+  ['With great reluctance','m'],['Without a sound','m'],['With trembling hands','m'],['Cautiously','m'],['As quietly as possible','m']];
+ const CL5=['the explorers set up camp','the thief slipped through the window','the soldiers marched towards the fort','the crew prepared for launch','the jaguar crept closer','the villagers gathered in the square'];
+ const KN={t:'WHEN',p:'WHERE',m:'HOW'};
+ const TRICK=[['The friendly lifeguard swam quickly towards the lonely boy.','quickly',['friendly','lonely']],['The elderly man walked slowly past the lovely garden.','slowly',['elderly','lovely']],
+  ['It was a chilly morning, so we hurried indoors.','indoors',['chilly','morning']],['The silly clown fell over clumsily.','clumsily',['silly','clown']],
+  ['The deadly snake moved silently through the grass.','silently',['deadly','grass']],['The costly repairs were finished early.','early',['costly','repairs']],
+  ['She worked hard on her ugly but brilliant sculpture.','hard',['ugly','brilliant']],['The lonely astronaut often gazed at Earth.','often',['lonely','gazed']],['He spoke well in the lively debate.','well',['lively','debate']]];
+ GEN.y5r=[
+  ()=>one2([()=>{const k=P(['t','p','m']),a=P(ADVL5.filter(x=>x[1]===k)),o=['t','p','m'].filter(x=>x!==k).map(x=>P(ADVL5.filter(y=>y[1]===x))[0]+',');return M(`Which adverbial tells us ${KN[k]}?`,a[0]+',',o)},
+   ()=>srt('Time or place adverbial?',['Time','Place'],N(ADVL5.filter(x=>x[1]==='t'),2).map(x=>x[0]+','),N(ADVL5.filter(x=>x[1]==='p'),2).map(x=>x[0]+','))]),
+  ()=>one2([()=>{const [a]=P(ADVL5),c=P(CL5);return T('Tap all the words in the fronted adverbial.',`[${a},] ${c}.`)},
+   ()=>{const [a]=P(ADVL5),c=P(CL5);return G('Where does the comma go?',`${a} ^ ${c}.`,',')},
+   ()=>{const x=P([['The scientists packed their equipment.','Soon afterwards','they set off for the volcano.',['Nearby','Cautiously']],['The storm raged all night.','By morning','the village was buried in snow.',['Upstairs','Gently']],['The knights rode north for days.','Meanwhile','the queen prepared the castle for battle.',['Nearby','Silently']]]);return M(`Which adverbial best links these sentences?\n${x[0]} _, ${x[2]}`,x[1],x[3])}]),
+  ()=>one2([()=>{const [s,a,w]=P(TRICK);return M(`Which word is an ADVERB?\n${s}`,a,w)},
+   ()=>T('Tap the adverb that shows degree (how much).',P(['The climb was [extremely] difficult.','The ice was [barely] thick enough to stand on.','The museum was [rather] crowded.','The soup was [far] too hot to eat.','Our team played [incredibly] well.'])),
+   ()=>M('Which sentence uses “fast” as an adverb?','The cheetah ran fast across the plain.',['The cheetah is a fast animal.','A fast train sped past.'])])];
+ TM.y5r.q=[[],[],[]];
+
+ /* ---------- Y5 VERBS (perfect forms) ---------- */
+ const PF5=[['By the time the rescue team arrived, the climbers _ the summit.','had reached',['have reached','reach']],['Scientists _ a new species of frog this year.','have discovered',['had discovered','discover']],
+  ['The Romans _ Britain long before the Saxons arrived.','had invaded',['have invaded','invade']],['Since the dam was built, the river _ much calmer.','has been',['had been','is being']],
+  ['When the archaeologists opened the tomb, they realised robbers _ it centuries earlier.','had emptied',['have emptied','empty']],['Our class _ over two hundred pounds for charity so far.','has raised',['had raised','raise']],
+  ['Before the storm hit, the fishermen _ their boats into the harbour.','had brought',['have brought','bring']],['The astronauts _ in space for six months, so they are eager to come home.','have been',['had been','are being']],
+  ['By 1945, the war _ for almost six years.','had lasted',['has lasted','lasts']],['Ever since she visited the museum, Priya _ fascinated by fossils.','has been',['had been','is being']],
+  ['The explorers _ out of water by the time they found the oasis.','had run',['have run','run']]];
+ const PFT=['By the time the rescue team arrived, the climbers [had reached] the summit.','Scientists [have discovered] a new species of frog this year.','The Romans [had invaded] Britain long before the Saxons arrived.',
+  'Our class [has raised] over two hundred pounds for charity.','Before the storm hit, the fishermen [had brought] their boats into the harbour.','The explorers [had run] out of water by the time they found the oasis.',
+  'Ever since she visited the museum, Priya [has been] fascinated by fossils.','Robbers [had emptied] the tomb centuries earlier.','The volcano [has erupted] three times this century.','By sunset, the soldiers [had built] a wooden fort.','The children [have planted] a vegetable garden behind the school.','Before the evacuees left London, they [had packed] a small suitcase each.','The archaeologists [have uncovered] a mosaic floor.','Grandma [has visited] every castle in Kent.'];
+ const FIRST=[['After the volcano had erupted, the villagers fled to the hills.','the volcano erupting','the villagers fleeing'],['The museum had closed by the time we arrived.','the museum closing','us arriving'],
+  ['Once the soldiers had crossed the river, they destroyed the bridge.','crossing the river','destroying the bridge'],['Isla realised that she had left her passport at home.','leaving the passport','realising'],
+  ['The crowd cheered because the team had scored in the final minute.','the team scoring','the crowd cheering']];
+ GEN.y5v=[
+  ()=>one2([()=>T('Tap all the words in the verb phrase.',P(PFT).replace(/\[(\w+) (\w+)\]/,'[$1] [$2]'))]),
+  ()=>{const [s,a,w]=P(PF5);return M(`Choose the correct verb form.\n${s}`,a,w)},
+  ()=>one2([()=>{const [s,a,b]=P(FIRST);return M(`Which happened FIRST?\n${s}`,a,[b,'both at the same time'])},
+   ()=>M('Which sentence uses the present perfect?',P(['Scientists have discovered a new species of frog.','Our class has raised two hundred pounds.','The astronauts have returned safely.']),N(['Scientists had discovered a new species of frog.','Our class raised two hundred pounds.','The astronauts were returning safely.','The explorers had run out of water.'],2)),
+   ()=>M('Which sentence uses the past perfect?',P(['The Romans had invaded Britain before the Saxons arrived.','The tomb had been emptied centuries earlier.','By noon, the climbers had reached the summit.']),N(['The Romans have invaded many countries.','The tomb was empty.','The climbers are reaching the summit.','The fishermen have brought their boats in.'],2))])];
+ TM.y5v.q=[[],[],[]];
+
+ /* ---------- Y6 ACTIVE & PASSIVE ---------- */
+ const PV6=[['Archaeologists','discovered','the ancient tomb','was discovered','enormous'],['A powerful earthquake','destroyed','the village','was destroyed','peaceful'],
+  ['The government','introduced','the new law','was introduced','unpopular'],['Engineers','designed','the suspension bridge','was designed','magnificent'],
+  ['The volunteers','planted','three hundred trees','were planted','healthy'],['Thousands of visitors','admire','the painting','is admired','priceless'],
+  ['The orchestra','performed','the symphony','was performed','beautiful'],['The judges','will announce','the winners','will be announced','delighted'],
+  ['A team of scientists','has developed','a new vaccine','has been developed','effective'],['Roman soldiers','built','Hadrian’s Wall','was built','impressive'],
+  ['The museum','displays','the Viking helmet','is displayed','rusty'],['Hurricane winds','uprooted','the oak trees','were uprooted','ancient']];
+ const act=x=>`${x[0]} ${x[1]} ${x[2]}.`,pas=x=>`${cap(x[2])} ${x[3]} by ${lc(x[0])}.`,pas0=x=>`${cap(x[2])} ${x[3]}.`,adjT=x=>`${cap(x[2])} ${x[3].split(' ').slice(0,-1).join(' ')} ${x[4]}.`;
+ GEN.y6a=[
+  ()=>{const x=P(PV6),p=Math.random()<.5;return M(`Active or passive?\n${p?pas(x):act(x)}`,p?'passive':'active',[p?'active':'passive'])},
+  ()=>{const x=P(PV6);return Math.random()<.5?M(`Rewrite in the passive voice.\n${act(x)}`,pas(x),[`${cap(lc(x[0]))} ${x[3]} by ${x[2]}.`,`${cap(x[2])} ${x[1]} ${lc(x[0])}.`]):M(`Rewrite in the active voice.\n${pas(x)}`,act(x),[`${cap(x[2])} ${x[1]} ${lc(x[0])}.`,`${x[0]} ${x[3]} ${x[2]}.`])},
+  ()=>one2([()=>{const [a,b,c]=N(PV6,3);return M('Which sentence is written in the passive voice?',pas0(a),[adjT(b),act(c)])},
+   ()=>{const [a,b,c]=N(PV6,3);return M('Which sentence is NOT in the passive voice?',adjT(a),[pas0(b),pas(c)])},
+   ()=>M('Why might a writer choose the passive voice?\nThe window was smashed during the night.',P(['we do not know who smashed it','the focus is on the window, not who did it']),['it makes the sentence a question','it shows the event is happening now'])])];
+ TM.y6a.q=[[],[],[]];
+
+ /* ---------- Y6 FORMAL LANGUAGE & SUBJUNCTIVE ---------- */
+ const FW6=[['help','assist',['give a hand','pitch in']],['start','commence',['kick off','get going']],['end','conclude',['wrap up','finish off']],['buy','purchase',['pick up','grab']],
+  ['tell','inform',['let know','fill in']],['go up','increase',['shoot up','go through the roof']],['make sure','ensure',['double-check','sort out']],['try','attempt',['have a go','give it a shot']],
+  ['leave','depart',['head off','clear off']],['about','approximately',['roughly','or so']],['give','provide',['hand over','dish out']],['think about','consider',['mull over','chew over']],
+  ['put off','postpone',['push back','hold off']],['get','obtain',['grab','fetch']],['need','require',['be after','have to have']]];
+ const FS6=[['Visitors are requested to refrain from touching the exhibits.','Please don’t touch the stuff on display.','Hands off the exhibits, everyone!'],
+  ['The swimming pool will be closed for essential maintenance.','The pool’s shut while they fix stuff.','No swimming, guys – it’s broken!'],
+  ['Pupils must not enter the science laboratory unsupervised.','Don’t go in the lab on your own, OK?','Kids – keep out of the lab!'],
+  ['We regret to inform you that the performance has been cancelled.','Sorry, the show’s off.','Bad news, folks: no show tonight!'],
+  ['Parents are reminded that the school gates close at nine o’clock.','Remember, the gates shut at nine.','Gates shut at nine, so don’t be late!']];
+ const SUBJ6=[['If I _ the prime minister, I would ban homework.','were',['was','am']],['The doctor recommended that he _ in bed for a week.','rest',['rests','rested']],
+  ['It is essential that every pupil _ the safety rules.','follow',['follows','followed']],['The judge insisted that the witness _ the whole truth.','tell',['tells','told']],
+  ['I wish it _ the summer holidays already.','were',['was','is']],['The coach demanded that the team _ at the stadium by noon.','be',['is','are']],
+  ['If she _ more confident, she would audition for the play.','were',['was','is']],['The council proposed that the library _ open on Sundays.','remain',['remains','remained']]];
+ GEN.y6b=[
+  ()=>{const [i,f,w]=P(FW6);return M(`Which is the most FORMAL way to say “${i}”?`,f,w)},
+  ()=>one2([()=>{const s=P(FS6);return M('Which sentence is the most formal?',s[0],[s[1],s[2]])},()=>{const s=P(FS6);return M('Which sentence is the most informal?',s[2],[s[0],s[1]])},
+   ()=>{const [i,f,w]=P(FW6);return M(`Which word would suit a formal letter best? (“${i}”)`,f,[w[0],i])}]),
+  ()=>one2([()=>{const [s,a,w]=P(SUBJ6);return M(`Choose the verb in the subjunctive form.\n${s}`,a,w)},
+   ()=>M('Which sentence uses the subjunctive?',P(['If I were taller, I could reach the top shelf.','The head teacher insisted that every child be on time.','I recommend that she take the earlier train.']),N(['If I was taller, I could reach the top shelf.','The head teacher insisted that every child is on time.','I recommend that she takes the earlier train.','If I am taller, I can reach the top shelf.'],2))])];
+ TM.y6b.q=[[],[],[]];
+
+ /* ---------- Y6 SYNONYMS & ANTONYMS ---------- */
+ const SY0=[['ancient','antique','modern'],['generous','charitable','selfish'],['polite','courteous','rude'],['brave','courageous','cowardly'],['exhausted','weary','energetic'],['enormous','gigantic','minuscule'],
+  ['difficult','challenging','simple'],['wealthy','affluent','poor'],['hostile','unfriendly','welcoming'],['fragile','delicate','sturdy'],['scarce','rare','plentiful'],['reluctant','unwilling','eager'],
+  ['transparent','see-through','opaque'],['vacant','empty','occupied'],['conceal','hide','reveal'],['expand','enlarge','shrink'],['permanent','lasting','temporary']];
+ const SY1=[['benevolent','kind','cruel'],['frugal','thrifty','wasteful'],['meticulous','thorough','careless'],['ominous','threatening','reassuring'],['diminish','decrease','increase'],['vivid','bright','dull'],
+  ['obstinate','stubborn','flexible'],['tranquil','calm','chaotic'],['apprehensive','nervous','confident'],['elated','overjoyed','miserable'],['hazardous','dangerous','safe'],['inevitable','unavoidable','preventable'],
+  ['commence','begin','conclude'],['candid','frank','secretive'],['tenacious','persistent','quick to give up']];
+ const synQ=L=>{const x=P(L),[w,s,a]=x,o=P(L.filter(y=>y!==x)),f=P([o[1],o[2]]);return Math.random()<.5?M(`A synonym for “${w}” is…`,s,[a,f]):M(`An antonym for “${w}” is…`,a,[s,f])};
+ const CTX6=[['The detective scrutinised the letter for clues.','scrutinised','examined',['ignored','delivered']],['The fortress was impregnable, so the army gave up the siege.','impregnable','impossible to break into',['easy to attack','very old']],
+  ['After the long drought, the river was barely a trickle.','drought','a long period without rain',['a sudden flood','a cold winter']],['The crowd was jubilant when the team won the cup.','jubilant','overjoyed',['disappointed','silent']],
+  ['Her explanation was concise: she used only two sentences.','concise','brief',['confusing','lengthy']],['The museum acquired a rare Egyptian statue.','acquired','obtained',['sold','damaged']],
+  ['The explorer was resilient and kept going despite every setback.','resilient','able to recover quickly',['easily upset','very lazy']],['The rules of the game were ambiguous, so everyone argued.','ambiguous','unclear',['strict','simple']],
+  ['The ominous clouds made the sailors return to shore.','ominous','threatening',['beautiful','distant']],['The witness gave a plausible explanation, so the police believed her.','plausible','believable',['ridiculous','lengthy']],['The villagers were frugal and wasted nothing.','frugal','careful with money',['generous','greedy']],['The boy was apprehensive about his first swimming lesson.','apprehensive','nervous',['excited','bored']],['The tenacious terrier refused to let go of the rope.','tenacious','determined',['tired','playful']]];
+ const ANT6=[['The sea was turbulent during the storm.','turbulent','calm',['rough','stormy']],['Her handwriting was illegible.','illegible','easy to read',['messy','tiny']],
+  ['The path through the forest was treacherous.','treacherous','safe',['dangerous','narrow']],['The soldiers returned victorious.','victorious','defeated',['triumphant','proud']],
+  ['The old castle was dilapidated.','dilapidated','well kept',['crumbling','abandoned']],['The knight was reluctant to leave the castle.','reluctant','eager',['unwilling','afraid']],['The museum has a vast collection of fossils.','vast','tiny',['huge','famous']],['The lake was tranquil at dawn.','tranquil','chaotic',['peaceful','frozen']]];
+ GEN.y6c=[()=>synQ(SY0),()=>synQ(SY1),
+  ()=>one2([()=>{const [s,t,a,w]=P(CTX6);return M(`${s}\nWhich is closest in meaning to “${t}”?`,a,w)},()=>{const [s,t,a,w]=P(ANT6);return M(`${s}\nWhich is OPPOSITE in meaning to “${t}”?`,a,w)}])];
+ TM.y6c.q=[[],[],[]];
+
+ /* ---------- Y6 SEMICOLONS, COLONS, DASHES & HYPHENS ---------- */
+ const CLP6=[['The storm raged throughout the night','by morning, the harbour was in ruins'],['Some explorers headed north','others followed the river south'],
+  ['The volcano had been dormant for centuries','nobody expected it to erupt'],['Sharks are fish','dolphins are mammals'],['The bridge had collapsed','the villagers were trapped'],
+  ['Amara practised the violin every evening','her brother preferred chess'],['The tomb had been sealed for centuries','its treasures were untouched'],['The library was silent','not a single page turned']];
+ const SUBT=[['We stayed indoors','because the storm was getting worse'],['The crowd fell silent','as the orchestra began to play'],['Nobody could sleep','until the thunder stopped'],['The divers waited','while the boat drifted closer']];
+ const COL6=[['The expedition needed three essential items','a compass, a tent and plenty of water'],['The recipe requires the following','flour, butter, sugar and two eggs'],
+  ['Our project covered four planets','Mercury, Venus, Mars and Jupiter'],['Pack these items for the residential trip','a torch, a sleeping bag, warm clothes and wellies'],
+  ['The Tudors had several famous monarchs','Henry VIII, Edward VI, Mary I and Elizabeth I']];
+ const COLX=[['She had only one ambition','to climb Mount Everest'],['The reason was simple','the bridge had collapsed'],['There was only one problem','nobody had remembered the map']];
+ const HYM=[['Which sentence means the sofa will get a new cover?','We will re-cover the sofa.','We will recover the sofa.'],['Which sentence means the player signed a new contract?','The striker decided to re-sign for the club.','The striker decided to resign from the club.'],
+  ['Which phrase describes a shark that eats people?','a man-eating shark','a man eating shark'],['Which phrase describes one very large shirt?','an extra-large shirt','an extra large shirt'],
+  ['Which phrase means about twenty guests?','twenty-odd guests','twenty odd guests']];
+ const semiPos=([a,b])=>G('Where does the semicolon go?',`${a} ^ ${b}.`,';');
+ GEN.y6d=[
+  ()=>one2([()=>{const [a,b]=P(COL6);return G('Where does the colon go?',`${a} ^ ${b}.`,':')},()=>{const [a,b]=P(COLX);return G('Where does the colon go?',`${a} ^ ${b}.`,':')},
+   ()=>{const [q,a,b]=P(HYM);return M(q,a,[b])}]),
+  ()=>one2([()=>semiPos(P(CLP6)),()=>{const [a,b]=P(CLP6),aw=a.split(' ');return M('Which uses a semicolon correctly?',`${a}; ${b}.`,[`${aw.slice(0,2).join(' ')}; ${aw.slice(2).join(' ')} ${b}.`,`${a} ${b};`])},
+   ()=>{const [a,b]=P(CLP6);return M('Which uses a dash correctly between two clauses?',`${a} – ${b}.`,[`${a.split(' ')[0]} – ${a.split(' ').slice(1).join(' ')} ${b}.`,`${a} ${b} –.`])}]),
+  ()=>one2([()=>{const [a,b]=P(CLP6),[c,d]=P(SUBT),[e,f]=P(SUBT.filter(x=>x[0]!==c));return M('Which sentence uses a semicolon correctly?',`${a}; ${b}.`,[`${c}; ${d}.`,`${e}; ${f}.`])},
+   ()=>{const [a,b]=P(COL6);return M('Which sentence uses a colon correctly?',`${a}: ${b}.`,[`${a.split(' ').slice(0,2).join(' ')}: ${a.split(' ').slice(2).join(' ')} ${b}.`,`${a} ${b.split(', ')[0]}: ${b.split(', ').slice(1).join(', ')}.`])},
+   ()=>{const [a,b]=P(CLP6),[c,d]=P(SUBT);return M('Which pair of clauses could be joined with a semicolon?',`${a} / ${b}`,[`${c} / ${d}`,'When the bell rang / before lunch'])},
+   ()=>{const [q,a,b]=P(HYM);return M(q,a,[b])}])];
+ TM.y6d.q=[[],[],[]];
+
+ /* ---------- Y6 ADJECTIVES ---------- */
+ const FA6=[['nice','pleasant',['lovely','cool']],['big','substantial',['massive','huge']],['hard','challenging',['tough','tricky']],['clever','intelligent',['brainy','smart']],
+  ['tired','fatigued',['shattered','worn out']],['scared','apprehensive',['freaked out','spooked']],['rich','affluent',['loaded','minted']],['wrong','incorrect',['way off','miles out']],
+  ['happy','content',['chuffed','over the moon']],['great','excellent',['awesome','wicked']],['important','significant',['massive','huge']],['messy','disorganised',['all over the place','scruffy']]];
+ const HYC6=[['well','known','author'],['last','minute','change'],['ten','minute','walk'],['bad','tempered','dog'],['heart','warming','story'],['record','breaking','jump'],['high','speed','train'],
+  ['open','minded','friend'],['ice','cold','drink'],['part','time','job'],['brand','new','bike'],['five','star','hotel']];
+ const an=w=>/^[aeiou]/.test(w)?'an':'a';
+ const GW6=[['The soup smelled _.','delicious','deliciously'],['The detective examined the clue _.','carefully','careful'],['The choir sang _ in the cathedral.','beautifully','beautiful'],
+  ['The weather turned _ overnight.','stormy','stormily'],['She was _ honest about her mistake.','refreshingly','refreshing'],['The plan seemed _ to everyone.','sensible','sensibly'],
+  ['They argued _ about the rules.','fiercely','fierce'],['The eagle soared _ above the valley.','gracefully','graceful'],['He remained _ throughout the storm.','calm','calmly'],['The crowd grew _ as the minutes passed.','impatient','impatiently']];
+ const AVJ=[['hard','They worked hard all day.',['The test was hard.','The ground was hard and dry.']],['fast','The cheetah ran fast.',['It is a fast car.','A fast train sped past.']],
+  ['early','We arrived early.',['We caught the early bus.','It was an early start.']],['late','The bus came late.',['We caught the late bus.','It was a late night.']],['well','She sang well.',['I feel well today.','He is not well.']]];
+ GEN.y6j=[
+  ()=>{const [i,f,w]=P(FA6);return M(`Which is the most FORMAL word for “${i}”?`,f,w)},
+  ()=>{const [a,b,n]=P(HYC6);return M('Which uses a hyphen correctly?',`${an(a)} ${a}-${b} ${n}`,[`${an(a)} ${a} ${b}-${n}`,`${an(a)} ${a} ${b} ${n}`])},
+  ()=>one2([()=>{const [s,a,b]=P(GW6);return M(`Adjective or adverb? Choose the correct word.\n${s}`,a,[b])},()=>{const [w,a,b]=P(AVJ);return M(`In which sentence is “${w}” an ADVERB?`,a,b)},()=>{const [w,a,b]=P(AVJ);return M(`In which sentence is “${w}” an ADJECTIVE?`,b[0],[a])}])];
+ TM.y6j.q=[[],[],[]];
+
+ /* ---------- Y6 SUBJECT & OBJECT ---------- */
+ const SVO6=[['The exhausted mountaineers','reached','the snowy summit'],['A curious young fox','followed','the hikers'],['The museum curator','cleaned','the ancient vase'],
+  ['Our school choir','performed','a medley of songs'],['The Roman army','built','long straight roads'],['A team of engineers','repaired','the damaged bridge'],
+  ['The ferocious storm','destroyed','the wooden pier'],['My older cousin','won','the regional chess tournament'],['The young astronaut','photographed','the curved horizon']];
+ const PRE6=['At dawn,','Last summer,','Without warning,','After weeks of preparation,'];
+ const br=s=>s.split(' ').map((w,i,a)=>(i===0?'[':'')+w+(i===a.length-1?']':'')).join(' ');
+ GEN.y6n=[
+  ()=>{const [s,v,o]=P(SVO6),f=Math.random()<.5;return T('Tap all the words in the subject.',f?`${P(PRE6)} ${br(lc(s))} ${v} ${o}.`:`${br(s)} ${v} ${o}.`)},
+  ()=>one2([()=>{const [s,v,o]=P(SVO6),f=Math.random()<.5;return T('Tap all the words in the object.',f?`${P(PRE6)} ${lc(s)} ${v} ${br(o)}.`:`${s} ${v} ${br(o)}.`)},
+   ()=>{const [s,v,o]=P(SVO6);return M(`What is the object?\n${s} ${v} ${o}.`,o,[lc(s),v])}]),
+  ()=>one2([()=>{const x=P(PV6);return M(`What is the subject of this sentence?\n${pas(x)}`,x[2],[lc(x[0]),x[3]])},
+   ()=>M('What is the subject of this sentence?\nAcross the field galloped a frightened horse.','a frightened horse',['the field','galloped']),
+   ()=>M('What is the subject of this sentence?\nHigh above the castle flew an enormous dragon.','an enormous dragon',['the castle','flew']),
+   ()=>{const [s,v,o]=P(SVO6);return M(`In which sentence is “${o}” the subject?`,`${cap(o)} ${/s$/.test(o.split(' ').slice(-1)[0])?'were':'was'} ${v} by ${lc(s)}.`,[`${s} ${v} ${o}.`,`Nobody noticed ${o}.`])}])];
+ TM.y6n.q=[[],[],[]];
+
+ /* ---------- Y6 ADVERBS FOR COHESION ---------- */
+ const CAV6={contrast:['However','Nevertheless','On the other hand','Despite this'],result:['Consequently','Therefore','As a result','For this reason'],add:['Furthermore','Moreover','In addition','Additionally']};
+ const PAIR6=[['The Romans built an impressive network of roads.','they introduced underfloor heating to Britain.','add'],['The volcano had been dormant for centuries.','scientists continued to monitor it closely.','contrast'],
+  ['Deforestation destroys animal habitats.','many species are now endangered.','result'],['The expedition was carefully planned.','several things went wrong on the first day.','contrast'],
+  ['Plastic takes hundreds of years to decompose.','it often harms sea creatures.','add'],['The river burst its banks overnight.','many families had to leave their homes.','result'],
+  ['Victorian factories were noisy and dirty.','the machines were extremely dangerous.','add'],['The team trained hard all season.','they lost the final.','contrast'],
+  ['The bridge was badly damaged in the storm.','it was closed to traffic.','result'],['Owls have excellent night vision.','their hearing is extraordinarily sharp.','add'],
+  ['The ancient Egyptians had only simple tools.','they built enormous stone monuments.','contrast'],['The price of fuel rose sharply.','fewer people drove to work.','result']];
+ const KD={contrast:'a CONTRAST (like “but”)',result:'a RESULT (like “so”)',add:'an ADDITION (like “and”)'};
+ GEN.y6r=[
+  ()=>{const k=P(['contrast','result','add']),o=['contrast','result','add'].filter(x=>x!==k).map(x=>P(CAV6[x]));return M(`Which adverbial shows ${KD[k]}?`,P(CAV6[k]),o)},
+  ()=>{const [a,b,k]=P(PAIR6),o=['contrast','result','add'].filter(x=>x!==k).map(x=>P(CAV6[x]));return M(`Choose the best adverbial.\n${a} _, ${b}`,P(CAV6[k]),o)},
+  ()=>one2([()=>{const [a,b,k]=P(PAIR6),c=P(CAV6[k].filter(x=>!x.includes(' '))).toLowerCase(),x=a.replace(/\.$/,'');return M('Which is punctuated correctly?',`${x}; ${c}, ${b}`,[`${x}, ${c}, ${b}`,`${x}; ${c} ${b}`])},
+   ()=>{const x=P([['However','Nevertheless',['Therefore','Furthermore']],['Consequently','As a result',['However','Moreover']],['Furthermore','In addition',['Consequently','Nevertheless']]]);return M(`Which adverbial could replace “${x[0]}” without changing the meaning?`,x[1],x[2])}])];
+ TM.y6r.q=[[],[],[]];
+
+ /* ---------- Y6 VERBS (tenses) ---------- */
+ const TN=['simple past','present perfect','past perfect','present progressive','past progressive'];
+ const VB6=[['The archaeologists','excavated|have excavated|had excavated|are excavating|were excavating','the burial site'],['The orchestra','rehearsed|has rehearsed|had rehearsed|is rehearsing|was rehearsing','the final movement'],
+  ['Our class','researched|has researched|had researched|is researching|was researching','the Maya civilisation'],['The engineers','tested|have tested|had tested|are testing|were testing','the new rocket engine'],
+  ['The explorers','crossed|have crossed|had crossed|are crossing|were crossing','the frozen lake'],['The scientist','examined|has examined|had examined|is examining|was examining','the fossil'],
+  ['The volunteers','collected|have collected|had collected|are collecting|were collecting','litter from the beach'],['Priya','wrote|has written|had written|is writing|was writing','a play about the Tudors']];
+ const vs=(x,k)=>`${x[0]} ${x[1].split('|')[k]} ${x[2]}.`;
+ const CTXT=[['While the explorers _ the frozen lake, the ice began to crack.','were crossing',['have crossed','cross']],['By the time the museum opened, a long queue _ outside.','had formed',['has formed','forms']],
+  ['Scientists _ thousands of new species since the year 2000.','have discovered',['had discovered','were discovering']],['At this very moment, the astronauts _ above the Pacific Ocean.','are orbiting',['were orbiting','had orbited']],
+  ['The children _ quietly when the fire alarm suddenly rang.','were reading',['have read','are reading']],['I _ this book three times, and I still love it.','have read',['had read','was reading']],
+  ['When we arrived at the station, the train _.','had left',['has left','is leaving']]];
+ GEN.y6v=[
+  ()=>{const x=P(VB6),k=P([0,1,2,3,4]);return M(`Which tense is the verb in this sentence?\n${vs(x,k)}`,TN[k],N(TN.filter((_,i)=>i!==k),2))},
+  ()=>{const x=P(VB6),k=P([1,2,3,4]),o=N([0,1,2,3,4].filter(i=>i!==k),2);return M(`Rewrite the sentence in the ${TN[k]}.\n${vs(x,0)}`,vs(x,k),o.map(i=>vs(x,i)))},
+  ()=>one2([()=>{const [s,a,w]=P(CTXT);return M(`Choose the correct verb form.\n${s}`,a,w)},()=>{const x=P(VB6),k=P([1,2,3,4]),v=x[1].split('|')[k];return T('Tap all the words in the verb.',`${x[0]} [${v}] ${x[2]}.`.replace(/\[(\S+) (\S+)\]/,'[$1] [$2]'))}])];
+ TM.y6v.q=[[],[],[]];
+})();
+
 Object.keys(GEN).forEach(id=>{const yr=+id[1];GEN[id]=GEN[id].map((g,l)=>()=>{let q=g();if(!q||q[0]!=='t')return q;const f=TAPX[id]&&TAPX[id][l];if(f)return f(q);return /^y\d[nvjrb]$/.test(id)&&yr<=3?wtFix(q,yr):q})});
 
 function qKey(q){return hsh(JSON.stringify(q.slice(0,4))).toString(36)}
