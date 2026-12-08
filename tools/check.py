@@ -30,7 +30,7 @@ async def main():
     src = open(SRC, encoding='utf-8').read()
     if HOOK not in src:
         print('FAIL: test hook line not found'); sys.exit(1)
-    src = src.replace(HOOK, HOOK + "window.__T={GEN,TM,Y,TIP,IT,ITM,AN,hero,HAT,EYE,NECK,HELD,PET,BG,S,P,cq};window.__L={noun:[...W2N,...W2O,...W2TH,...Y1N,...Y1AN,...Y1T,...Y3NN,...Y3TH,...NO,...W2PR,...COMN,...ANIM,...THG,...CONC,...ABS],verb:[...W2V3,...W2VP,...W2TV,...W2VB,...Y1V,...Y1VB,...VB],adjective:[...W2AJ,...Y1A,...Y3AJ,...Y3TA,...AJ],adverb:[...AVL,...ATP,...APLACE,...AMAN,...FREQ,...WHEN],preposition:[...PL,...TP,...Y3PL]};\n", 1)
+    src = src.replace(HOOK, HOOK + "window.__T={GEN,TM,Y,TIP,IT,ITM,AN,hero,HAT,EYE,NECK,HELD,PET,BG,S,P,cq};window.__BG={BG,BGFX};window.__L={noun:[...W2N,...W2O,...W2TH,...Y1N,...Y1AN,...Y1T,...Y3NN,...Y3TH,...NO,...W2PR,...COMN,...ANIM,...THG,...CONC,...ABS],verb:[...W2V3,...W2VP,...W2TV,...W2VB,...Y1V,...Y1VB,...VB],adjective:[...W2AJ,...Y1A,...Y3AJ,...Y3TA,...AJ],adverb:[...AVL,...ATP,...APLACE,...AMAN,...FREQ,...WHEN],preposition:[...PL,...TP,...Y3PL]};\n", 1)
     tmp = os.path.join(tempfile.mkdtemp(), 'check.html'); open(tmp, 'w', encoding='utf-8').write(src)
     fails = []
     async with async_playwright() as p:

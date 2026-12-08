@@ -42,4 +42,5 @@
    if(/^Not /.test(q[2][c]||'')){const k=clsOf(q[2][0]);if(k&&DS[k]&&DS[k].has(cl(w)))bad.push(`${id} "${w}" is put in "${q[2][c]}" but can be a ${k}: ${J}`)}})}};
  Y.forEach(y=>y.t.forEach(t=>{for(let l=0;l<3;l++){(t.q[l]||[]).forEach(q=>look(t.id+' L'+l+' (fixed)',q));
   if(GEN[t.id])for(let i=0;i<300;i++){let q;try{q=GEN[t.id][l]()}catch(e){continue}look(t.id+' L'+l,q)}}}));
+ try{const B=window.__BG||{};Object.keys(B.BG||{}).forEach(k=>{if(!(B.BGFX||{})[k])bad.push(`scene ${k} has no movement (every scene must move)`)})}catch(e){bad.push('scene movement check failed: '+e)}
  return [...new Set(bad)]}
