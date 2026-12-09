@@ -294,6 +294,7 @@ label.btn{cursor:pointer}
 .gap{width:36px;height:58px}
 .need{margin:0}
 .fb2{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font:800 22px/1.2 'Baloo 2','Baloo fb',system-ui,sans-serif}
+.spfix{flex:1 1 100%;display:flex;flex-direction:column;gap:2px}.spfix p{margin:0}.spyou{font-size:18px;font-weight:700}.spyou s{text-decoration-thickness:3px}.splab{font-size:18px}.spw{font-size:44px;letter-spacing:.06em;line-height:1.15;word-break:break-word}.spw mark{background:#ffd34d;color:inherit;border-radius:6px;padding:0 2px;box-shadow:inset 0 -4px 0 #e0a800}.spnote{font-size:15px;font-weight:600}
 .fb2.no{background:#ffe1cf;border:3px solid var(--ink);border-radius:20px;padding:10px 12px 10px 18px}
 .scorepill{display:inline-flex;align-items:center;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:99px;padding:2px 12px 2px 6px}
 .bins{gap:14px}.bin{min-height:150px;border-radius:20px}.bin:nth-child(1){background:#dbe7ff}.bin:nth-child(2){background:#ffe6cc}.bin b{font-size:26px}
@@ -2497,14 +2498,14 @@ function startRound(tid,lvl){const t=TM[tid],p=P();
 function startChallenge(yr){
  stopTimers();S.Q={mode:'ch',yr,list:[chQ(yr)],meta:[chQ.last],i:0,right:0,bonus:0,res:[],end:Date.now()+60000};newCur();S.scr='quiz';render();window.scrollTo(0,0);
  S.Q.iv=setInterval(()=>{const Q=S.Q;if(!Q||Q.mode!=='ch')return;const left=Q.end-Date.now(),b=$('#tbar'),l=$('#tleft');if(b)b.style.width=Math.max(0,left/600)+'%';if(l)l.textContent=Math.ceil(Math.max(0,left)/1000);if(left<=0){finishCh()}},200)}
-function answer(ok,reveal){const Q=S.Q,c=S.cur,p=P();if(!Q||c.done)return;c.done=true;Q.res[Q.i]=ok;record(ok);
+function answer(ok,reveal,rh){const Q=S.Q,c=S.cur,p=P();if(!Q||c.done)return;c.done=true;Q.res[Q.i]=ok;record(ok);
  if(ok){Q.right++;p.run=(p.run||0)+1;if(p.run%5===0){Q.bonus+=5;toast('5 in a row! +5 bonus coins');sfx('coin')}else sfx('good')}else{p.run=0;sfx('bad')}
  const bub=$('#bub');if(bub){bub.textContent=ok?pick(PRAISE):pick(['Nearly!','Oops! Not quite.','So close!']);bub.className='bubble '+(ok?'ok':'no');void bub.offsetWidth;bub.classList.add('say')}
- const fb=$('#fb');fb.className='fb2 '+(ok?'ok':'no');const mt=qMeta(),tp=!ok&&Q.mode!=='ch'&&mt&&TIP[mt.tid];fb.innerHTML=ok?'':'<span>'+esc(reveal)+'</span>'+(tp?`<p class="tip">${IC.bulb}<span>${esc(TIP[mt.tid])}</span></p>`:'');
+ const fb=$('#fb');fb.className='fb2 '+(ok?'ok':'no');const mt=qMeta(),tp=!ok&&Q.mode!=='ch'&&mt&&TIP[mt.tid];fb.innerHTML=ok?'':(rh||'<span>'+esc(reveal)+'</span>')+(tp?`<p class="tip">${IC.bulb}<span>${esc(TIP[mt.tid])}</span></p>`:'');
  const h=$('#qhero');if(h){h.outerHTML=hero(p.char,p.wear,{id:'qhero',cls:ok?'jump':'shake',mood:ok?'happy':'oops'})}
  if(ok)try{winFx()}catch(e){}else{const sk=document.getElementById('streak');if(sk)sk.remove()}
  if(Q.mode!=='ch'){const d=$('#dots');if(d)d.innerHTML=dots()}else{const s=$('#csc');if(s)s.textContent=Q.right}
- if(Q.mode==='ch')c.tm=setTimeout(nextQ,ok?550:1500);
+ if(Q.mode==='ch')c.tm=setTimeout(nextQ,ok?550:rh?3200:1500);
  else if(ok)c.tm=setTimeout(nextQ,1300);
  else{fb.insertAdjacentHTML('beforeend','<button class="btn big" data-a="next" id="nextb">Next →</button>');$('#nextb').focus()}}
 function nextQ(){const Q=S.Q;if(!Q||S.scr!=='quiz')return;if(S.cur.tm)clearTimeout(S.cur.tm);
@@ -2548,7 +2549,14 @@ function oskKey(v){const c=S.cur,inp=$('#ans');if(!inp||!c||c.done||inp.disabled
  sfx('click');inp.focus({preventScroll:true})}
 function chkTyped(){const q=cq(),c=S.cur;if(c.done)return;const inp=$('#ans');if(!inp)return;const v=norm(inp.value);if(!v){inp.focus();return}
  const target=q[0]==='w'?q[1]:q[2],ok=v===norm(target);inp.disabled=true;inp.classList.add(ok?'right':'wrong');$$('#qa .tyf .btn').forEach(b=>{if(!b.dataset.a)b.disabled=true});$$('#qa .osk .k').forEach(b=>b.disabled=true);
- answer(ok,(q[0]==='w'?'It is spelt: ':'The answer is: ')+target)}
+ $$('#qa .osk').forEach(e=>e.remove());
+ if(q[0]==='w'&&!ok){answer(false,'It is spelt: '+target,spFix(inp.value.trim(),target));try{speak(['It is spelt '+target+'.',target.split('').join(', ')+'.'])}catch(e){}}
+ else answer(ok,(q[0]==='w'?'It is spelt: ':'The answer is: ')+target)}
+function spFix(a,t){const A=a.toLowerCase(),B=t.toLowerCase(),n=A.length,m=B.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const keep=new Array(m).fill(false);let i=0,j=0;while(i<n&&j<m){if(A[i]===B[j]){keep[j]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+ const w=[...t].map((ch,k)=>keep[k]?esc(ch):`<mark>${esc(ch)}</mark>`).join('');
+ return `<div class="spfix"><p class="spyou">You wrote: <s>${esc(a)}</s></p><p class="splab">The correct spelling is:</p><p class="spw">${w}</p>${w.includes('<mark>')?'<p class="spnote">The highlighted letters are the tricky part.</p>':''}</div>`}
 function cover(){const c=S.cur;if(!c||c.phase!=='look'||S.scr!=='quiz')return;clearTimeout(c.tm);c.phase='write';render()}
 function addDaily(p,lines){if(p.day!==today()){p.day=today();lines.push(['daily',5]);return 5}return 0}
 function finishLvl(){const Q=S.Q,p=P(),t=TM[Q.tid],n=Q.list.length,pass=Q.right>=RPASS(n),perfect=Q.right===n;stopTimers();
