@@ -1617,15 +1617,19 @@ const TAPX={
 Object.keys(GEN).forEach(id=>{const yr=+id[1];GEN[id]=GEN[id].map((g,l)=>()=>{let q=g();if(!q||q[0]!=='t')return q;const f=TAPX[id]&&TAPX[id][l];if(f)return f(q);return /^y\d[nvjrb]$/.test(id)&&yr<=3?wtFix(q,yr):q})});
 
 function qKey(q){return hsh(JSON.stringify(q.slice(0,4))).toString(36)}
-const RLEN=[5,8,10],RPASS=n=>Math.round(n*.75);
+const RLEN=[5,8,10],SBIN=[2,3,4],RPASS=n=>Math.round(n*.75);
 function buildRound(tid,lvl){const t=TM[tid],p=P(),key=tid+lvl;p.seen=p.seen||{};const seen=new Set(p.seen[key]||[]);
  const cand=[...t.q[lvl]],g=GEN[tid]&&GEN[tid][lvl];if(g)for(let i=0;i<60;i++){try{const q=g();if(q&&q[2]!=null)cand.push(q)}catch(e){}}
  const u=new Map();cand.forEach(q=>{const k=qKey(q);if(!u.has(k))u.set(k,q)});
+ const SP={};if(lvl>0)cand.forEach(q=>{if(q[0]!=='s')return;const k=q[1]+'|'+q[2].join('/'),m=SP[k]||(SP[k]=new Map());q[3].forEach(([w,c])=>m.set(w,m.has(w)&&m.get(w)!==c?-1:c))});
+ const grow=q=>{if(q[0]!=='s'||lvl<1)return q;const m=SP[q[1]+'|'+q[2].join('/')];if(!m)return q;const want=SBIN[lvl],it=q[3].slice(),have=new Set(it.map(x=>x[0]));
+  q[2].forEach((_,c)=>{let n=it.filter(x=>x[1]===c).length;shuffle([...m.entries()]).forEach(([w,cc])=>{if(n<want&&cc===c&&!have.has(w)){it.push([w,c]);have.add(w);n++}})});
+  return it.length===q[3].length?q:[q[0],q[1],q[2],shuffle(it),...q.slice(4)]};
  const all=shuffle([...u.entries()]),fresh=all.filter(([k])=>!seen.has(k)),old=all.filter(([k])=>seen.has(k));
  let pickd=fresh.concat(old).slice(0,RLEN[lvl]);p.seen[key]=[...(p.seen[key]||[]),...pickd.map(x=>x[0])].slice(-80);
  const ms=(p.miss||[]).filter(x=>x.tid===tid&&x.l===lvl&&!pickd.some(y=>y[0]===x.k)).slice(-2);
  ms.forEach((x,i)=>{pickd[pickd.length-1-i]=[x.k,x.q]});pickd=[pickd[0],...shuffle(pickd.slice(1))];
- return pickd.map(x=>x[1])}
+ return pickd.map(x=>grow(x[1]))}
 function qMeta(){const Q=S.Q;if(!Q)return null;if(Q.mode==='lvl')return {tid:Q.tid,l:Q.lvl};return Q.meta?Q.meta[Q.i]:null}
 function record(ok){const p=P(),m=qMeta(),q=S.Q.list[S.Q.i];if(!p||!m||!m.tid)return;p.st=p.st||{};const s=p.st[m.tid]||(p.st[m.tid]=[0,0]);s[ok?0:1]++;
  p.miss=p.miss||[];const k=qKey(q),ix=p.miss.findIndex(x=>x.k===k);
