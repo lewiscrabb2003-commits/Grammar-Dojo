@@ -226,6 +226,7 @@ label.btn{cursor:pointer}
 .cen{justify-content:center}.grow{margin:0 auto 0 0}
 .btn svg{flex:none}
 .btn.big{min-height:62px;font-size:22px;padding:10px 28px;border-radius:14px}
+.qrcard{display:flex;gap:18px;align-items:center;margin-top:18px}.qrcard h2{margin:0 0 4px}.qrcard p{margin:4px 0}.qrbtn{flex:0 0 auto;width:150px;height:150px;padding:0;border:3px solid var(--ink);border-radius:14px;background:#fff;cursor:zoom-in;overflow:hidden}.qrsvg{display:block;width:100%;height:100%}.qrurl{font-weight:800;font-size:1.1em}.qrbig{width:min(70vmin,520px);margin:8px auto;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}@media (max-width:560px){.qrcard{flex-direction:column;text-align:center}}
 .home2{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:22px;min-height:calc(100dvh - 120px)}
 .stagecard{background:var(--card);border:3px solid var(--ink);border-radius:28px;box-shadow:0 6px 0 var(--ink);padding:16px;display:flex;flex-direction:column;gap:12px;text-align:center}
 .stagecard h2{margin:0}
@@ -1463,14 +1464,166 @@ const TAPX={
  TM.y6v.q=[[],[],[]];
 })();
 
+/* ================= NEW CURRICULUM TOPICS (Dec 2026) ================= */
+(()=>{
+ const P=pk,N=pkn,M=mc,one2=fs=>P(fs)();
+ const T=(pr,s)=>{const w=[],a=[];let on=false;s.split(' ').forEach((tok,i)=>{let t=tok;if(t.startsWith('[')){on=true;t=t.slice(1)}const m=t.match(/\]([^\]]*)$/),e=!!m;if(e)t=t.slice(0,m.index)+m[1];if(on)a.push(i);w.push(t);if(e)on=false});return ['t',pr,w.join(' '),a]};
+ const G=(pr,s,mk)=>{const w=s.split(' '),i=w.indexOf('^');w.splice(i,1);return ['g',pr,w.join(' '),i-1,mk]};
+ const lc0=s=>/^(I|Mum|Dad|Sam|Mia|Ben|Leo|Ali|Priya|Amira|Grandma|Grandad)\b/.test(s)?s:s[0].toLowerCase()+s.slice(1);
+
+ /* ---------- Year 1: joining with "and" ---------- */
+ const NP1=[['a cat','a dog'],['a bat','a ball'],['a hat','a coat'],['fish','chips'],['a pen','a pencil'],['a cup','a plate'],['red','blue'],['apples','pears'],['a spade','a bucket'],['a duck','a frog'],['milk','cookies'],['a bus','a train']];
+ const SUB1=['I have','Sam got','We saw','Mum has','I like','Mia drew'];
+ const CL1=[['I ran','I jumped'],['Mum sang','Dad danced'],['The dog barked','the cat ran away'],['We went to the park','we played on the swings'],['It was sunny','we had a picnic'],
+  ['Ben fell over','he hurt his knee'],['I read a book','I went to bed'],['The bell rang','we went inside'],['Mia made a card','she gave it to Nan'],['The sun came out','the snow melted'],['I fed the fish','I watered the plants'],['We baked a cake','we ate it']];
+ const nps=()=>{const [a,b]=P(NP1);return [P(SUB1),a,b]};
+ GEN.y1e=[
+  ()=>one2([()=>{const [s,a,b]=nps();return T('Tap the joining word.',`${s} ${a} [and] ${b}.`)},()=>{const [s,a,b]=nps();return M(`Which word joins the two things?\n${s} ${a} _ ${b}.`,'and',N(['the','is','on','it'],2))}]),
+  ()=>one2([()=>{const [a,b]=P(CL1);return T('Tap the joining word.',`${a} [and] ${b}.`)},()=>{const [a,b]=P(CL1);return M(`Which word joins the two ideas?\n${a} _ ${b}.`,'and',N(['the','was','to','a'],2))},
+   ()=>{const [a,b]=P(CL1);return M(`Join the two sentences with “and”.\n${a}. ${b[0].toUpperCase()+b.slice(1)}.`,`${a} and ${b}.`,[`${a}. And ${b}.`,`${a} ${b} and.`])}]),
+  ()=>one2([()=>{const [a,b]=P(CL1);return M(`Join the two sentences with “and”.\n${a}. ${b[0].toUpperCase()+b.slice(1)}.`,`${a} and ${b}.`,[`${a}. and ${b}.`,`${a} and. ${b}.`])},
+   ()=>{const [a,b]=P(CL1),[c,d]=P(CL1.filter(x=>x[0]!==a));return M('Which sentence uses “and” to join two ideas?',`${a} and ${b}.`,[`${c}. ${d[0].toUpperCase()+d.slice(1)}.`,`${a}.`])},
+   ()=>{const [s,a,b]=nps();return M('Which sentence is correct?',`${s} ${a} and ${b}.`,[`${s} ${a} ${b}.`,`${s} and ${a} ${b}.`])}])];
+
+ /* ---------- Year 2: conjunctions (and, but, or, when, if, that, because) ---------- */
+ const CO2=[['You can have an apple','a banana','or'],['Do you want to paint','draw','or'],['We can walk','go on the bus','or'],['Is the baby asleep','awake','or'],
+  ['I like carrots','I do not like peas','but'],['It was raining','we still played outside','but'],['The box was big','it was very light','but'],['Sam tried hard','he could not open the jar','but'],
+  ['I brushed my teeth','I went to bed','and'],['Mia found a shell','she put it in her bucket','and'],['The wind blew','the leaves fell','and'],['We sang a song','we clapped our hands','and']];
+ const SU2=[['I wore my coat','it was cold','because'],['We stayed inside','it was raining','because'],['The dog barked','it heard a noise','because'],['Leo was sad','he lost his toy','because'],
+  ['We will go to the beach','it is sunny','if'],['You can play outside','you finish your lunch','if'],['The plant will grow','you water it','if'],['I will help you','you ask me','if'],
+  ['I was asleep','Dad came home','when'],['Everyone cheered','the team scored','when'],['The baby smiled','she saw her mum','when'],['We lined up','the bell rang','when'],
+  ['I hope','it snows tomorrow','that'],['Mum said','we could have a treat','that'],['I know','you like dinosaurs','that'],['Sam thinks','his cat is the best','that']];
+ const TAPC=['or','but','and','because','if','when'];
+ const cj=x=>`${x[0]} [${x[2]}] ${x[1]}.`;
+ GEN.y2e=[
+  ()=>one2([()=>T('Tap the conjunction.',cj(P([...CO2,...SU2].filter(x=>TAPC.includes(x[2]))))),()=>{const [a,b,c]=P(CO2);return M(`Choose the joining word.\n${a} _ ${b}.`,c,['and','but','or'].filter(x=>x!==c))}]),
+  ()=>one2([()=>{const [a,b,c]=P(SU2.filter(x=>x[2]!=='that'));const o=c==='when'?['or','that']:['but','or'];return M(`Choose the best joining word.\n${a} _ ${b}.`,c,o)},
+   ()=>{const [a,b]=P(SU2.filter(x=>x[2]==='because'));return M(`Which joining word tells us WHY?\n${a} _ ${b}.`,'because',['or','but'])},
+   ()=>T('Tap the conjunction.',cj(P(SU2.filter(x=>x[2]!=='that'))))]),
+  ()=>one2([()=>{const [a,b]=P(SU2.filter(x=>x[2]==='that'));return M(`Choose the joining word.\n${a} _ ${b}.`,'that',['but','or'])},
+   ()=>{const [a,b,c]=P(SU2);return M('Which sentence makes the most sense?',`${a} ${c} ${b}.`,N(c==='that'?['but','or','and','because']:['or','that'],2).map(x=>`${a} ${x} ${b}.`))},
+   ()=>{const [a,b,c]=P(SU2.filter(x=>['because','when','if'].includes(x[2])));return M('Which sentence is correct?',`${c[0].toUpperCase()+c.slice(1)} ${b}, ${lc0(a)}.`,[`${c[0].toUpperCase()+c.slice(1)} ${b} ${lc0(a)}.`,`${c[0].toUpperCase()+c.slice(1)}, ${b} ${lc0(a)}.`])}])];
+
+ /* ---------- Year 3: main & subordinate clauses ---------- */
+ const MS3=[['we stayed inside','because','it was raining'],['the children cheered','when','the bus arrived'],['I brushed my teeth','before','I went to bed'],['Mia read her book','while','she waited'],
+  ['the cat hid','because','it heard thunder'],['we can go to the park','if','it stops raining'],['Dad made pancakes','after','we woke up'],['the plants grew tall','because','we watered them'],
+  ['Leo smiled','although','he lost the race'],['we played outside','until','the sun went down'],['the puppy slept','after','it had a long walk'],['Amira practised her spellings','before','the test began'],
+  ['the crowd went quiet','when','the curtain opened'],['the ice melted','because','the sun was hot']];
+ const C1=s=>s[0].toUpperCase()+s.slice(1);
+ const end=x=>`${C1(x[0])} ${x[1]} ${x[2]}.`,front=x=>`${C1(x[1])} ${x[2]}, ${lc0(x[0])}.`;
+ const subT=(x,f)=>f?T('Tap all the words in the subordinate clause.',`[${C1(x[1])} ${x[2]},] ${lc0(x[0])}.`):T('Tap all the words in the subordinate clause.',`${C1(x[0])} [${x[1]} ${x[2]}.]`);
+ const SIMPLE3=['The dog ran across the field.','We ate our lunch in the hall.','My brother has a red bike.','The owl hooted in the dark wood.','Sam painted a picture of a ship.'];
+ GEN.y3e=[
+  ()=>one2([()=>{const x=P(MS3);return M(`Find the main clause.\n${end(x)}`,lc0(x[0]),[`${x[1]} ${x[2]}`,x[1]])},()=>{const x=P(MS3);return M(`Find the subordinate clause.\n${end(x)}`,`${x[1]} ${x[2]}`,[lc0(x[0]),x[2]])},()=>subT(P(MS3),0)]),
+  ()=>one2([()=>{const x=P(MS3);return M('Which one is a main clause? (It makes sense on its own.)',C1(x[0]),N(MS3.filter(y=>y!==x),2).map(y=>`${C1(y[1])} ${y[2]}`))},
+   ()=>{const x=P(MS3);return M(`Find the subordinate clause.\n${front(x)}`,`${C1(x[1])} ${x[2]}`,[lc0(x[0]),C1(x[1])])},
+   ()=>{const x=P(MS3);return G('Where does the comma go?',`${C1(x[1])} ${x[2]} ^ ${lc0(x[0])}.`,',')}]),
+  ()=>one2([()=>subT(P(MS3),1),()=>{const x=P(MS3);return M('Which sentence has a subordinate clause?',P([end(x),front(x)]),N(SIMPLE3,2))},
+   ()=>{const x=P(MS3);return M('Which sentence is punctuated correctly?',front(x),[`${C1(x[1])}, ${x[2]} ${lc0(x[0])}.`,`${C1(x[1])} ${x[2]} ${lc0(x[0])},`])}])];
+
+ /* ---------- Year 5: commas to make meaning clear ---------- */
+ const AMB5=[['While Mum was cooking','the dog barked','the dog was not being cooked'],['While the giant was eating','the villagers escaped','the villagers were not eaten'],
+  ['After the children had eaten','the teacher cleared the tables','the teacher was not eaten'],['Whenever Sam cleans','his rabbit hides','Sam is not cleaning his rabbit'],
+  ['As soon as Isla started to draw','her brother ran off','Isla is not drawing her brother'],['When the pirates had finished washing','the parrot flew in','the parrot was not washed'],
+  ['While the chef was cutting','the waiter carried the plates','the waiter was not being cut'],['Before the explorers could eat','the bears arrived','the bears were not eaten'],
+  ['As the knight was riding','the horse in the field neighed','the knight was not riding that horse'],['While Grandad was painting','the cat sat on the fence','the cat was not being painted']];
+ const LIST5=[['pizza','chocolate','cake','cheese'],['crisps','cheese','sandwiches','ham'],['custard','apple','pie','cream'],['peas','fish','fingers','chips'],['milk','strawberry','jam','biscuits'],['soup','cheese','scones','grapes']];
+ const NAMES5=[['Let’s eat, Grandma!','Let’s eat Grandma!','Grandma is being asked to come and eat'],['I love cooking, my family and my dog.','I love cooking my family and my dog.','the speaker loves three different things'],
+  ['Stop, Sam, the bus is coming!','Stop Sam the bus is coming!','someone is warning Sam'],['Come and help, Dad!','Come and help Dad!','Dad is being asked to help']];
+ GEN.y5e=[
+  ()=>one2([()=>{const [a,b]=P(AMB5);return M('Which sentence uses a comma to make the meaning clear?',`${a}, ${b}.`,[`${a} ${b}.`])},()=>{const [a,b,c]=P(NAMES5);return M(`Which sentence means ${c}?`,a,[b])}]),
+  ()=>one2([()=>{const [a,b]=P(AMB5);return G('Where should the comma go so the sentence makes sense?',`${a} ^ ${b}.`,',')},
+   ()=>{const [a,b,c]=P(AMB5);return M(`Why does this sentence need a comma?\n${a}, ${b}.`,`to show that ${c}`,['because the sentence is very long','because it is a question'])}]),
+  ()=>one2([()=>{const [a,b,c,d]=P(LIST5);return M(`How many different things are in this list?\nWe had ${a}, ${b}, ${c} and ${d}.`,'4',['3','5'])},
+   ()=>{const [a,b,c,d]=P(LIST5);return M(`How many different things are in this list?\nWe had ${a}, ${b} ${c} and ${d}.`,'3',['4','2'])},
+   ()=>{const [a,b,c,d]=P(LIST5);return M('Which sentence lists FOUR things?',`We had ${a}, ${b}, ${c} and ${d}.`,[`We had ${a}, ${b} ${c} and ${d}.`,`We had ${a} ${b}, ${c} and ${d}.`])},
+   ()=>{const [a,b,c]=P(NAMES5);return M(`Which sentence means ${c}?`,a,[b])}])];
+
+ /* ---------- Year 5: cohesion within a paragraph ---------- */
+ const STEP=[['Firstly','the first step'],['Next','a middle step'],['Finally','the last step']];
+ const INSTR=['crack two eggs into a bowl','add the flour and stir','pour the mixture into the tin','bake the cake for twenty minutes','fold the paper in half','plant the seed in the soil','fill the watering can'];
+ const PRON5=[['The volcano erupted without warning.','It','covered the town in ash.',['They','She'],'the volcano',['the town','the ash']],['The Romans invaded Britain in AD 43.','They','built straight roads and towns.',['It','He'],'the Romans',['Britain','the roads']],
+  ['Florence Nightingale worked in a hospital in Turkey.','She','cared for injured soldiers.',['It','They'],'Florence Nightingale',['the hospital','Turkey']],['The Titanic left Southampton in 1912.','It','sank four days later.',['They','She'],'the Titanic',['Southampton','the sea']],
+  ['Plastic harms many sea creatures.','This','is why we should recycle.',['These','Those']],['Bees carry pollen from flower to flower.','This','helps plants to make seeds.',['These','They']],
+  ['Owls hunt at night.','Their','huge eyes help them to see in the dark.',['Its','His']],['The castle walls were four metres thick.','These','walls protected the people inside.',['This','That']]];
+ const LINKT=['The explorers reached the cave. [It] was dark and cold.','The Vikings built longships. [These] ships could sail up rivers.','Amelia Earhart was a pilot. [She] flew across the Atlantic alone.',
+  'The class planted sunflowers. A week later, [they] had grown taller than the fence.','Ancient Egyptians built pyramids. [These] huge tombs took years to finish.',
+  'The storm lasted all night. [This] meant the school was closed.','The children found an old key. [It] opened the garden gate.'];
+ GEN.y5f=[
+  ()=>one2([()=>{const [w,k]=P(STEP);return M(`Which word would start ${k} of a set of instructions?\n_, ${P(INSTR)}.`,w,STEP.filter(x=>x[0]!==w).map(x=>x[0]))},
+   ()=>M('Which word shows the order of events?',P(['Afterwards','Then','Meanwhile','Eventually','Later']),N(['Because','Although','Unless','Despite'],2))]),
+  ()=>one2([()=>{const [a,b,c,w]=P(PRON5);return M(`Choose the word that links back to the first sentence.\n${a} _ ${c}`,b,w)},
+   ()=>{const [a,b,c,,r,rw]=P(PRON5.filter(x=>x[4]));return M(`In the second sentence, who or what does “${b}” refer to?\n${a} ${b} ${c}`,r,rw)}]),
+  ()=>one2([()=>T('Tap the word that links back to the first sentence.',P(LINKT)),
+   ()=>M('Which second sentence links best to the first?\nThe Great Fire of London started in 1666.',P(['It began in a bakery on Pudding Lane.','This fire destroyed thousands of homes.']),N(['A bakery is a shop that sells bread.','London is the capital of England.','Fires need oxygen to burn.'],2)),
+   ()=>M('Which second sentence links best to the first?\nHoward Carter found Tutankhamun’s tomb in 1922.',P(['Inside it, he discovered gold and jewels.','He had been searching for years.']),N(['Gold is a precious metal.','Egypt is in Africa.','Some tombs were robbed.'],2)),
+   ()=>M('Which second sentence links best to the first?\nOur class held a cake sale on Friday.',P(['We raised forty pounds for charity.','It was so popular that we sold out by lunchtime.']),N(['Cakes are made with flour.','Friday is the last day of the week.','Some people prefer biscuits.'],2)),
+   ()=>M('Which second sentence links best to the first?\nThe Amazon rainforest is home to millions of species.',P(['Many of these animals live high in the trees.','Some of them have never been studied.']),N(['Rainforests get lots of rain.','Brazil is a large country.','Trees produce oxygen.'],2))])];
+
+ /* ---------- Year 6: colons, semicolons & bullet points in lists ---------- */
+ const CL6=[['The expedition needed three things','a compass, a tent and plenty of water'],['We visited four planets in our project','Mercury, Venus, Mars and Jupiter'],
+  ['Our class grew several vegetables','carrots, beans, peas and potatoes'],['The museum had three famous objects','a Viking sword, a Roman helmet and an Egyptian mummy'],
+  ['You will need the following','scissors, glue and coloured card'],['The recipe uses four ingredients','flour, butter, sugar and eggs']];
+ const BADC=[['We need','flour, butter, sugar and eggs'],['My favourite subjects are','art, music and science'],['The bag contained','a torch, a map and a whistle'],['For the trip, bring','a coat, a packed lunch and a drink']];
+ const SEMI6=[['On our tour, we visited','Paris, France','Rome, Italy','Madrid, Spain'],['The club is run by','Mr Patel, the coach','Miss Hart, the captain','Mrs Lee, the treasurer'],
+  ['We packed','sandwiches, which Mum made','apples, which we picked','juice, which was freezing cold'],['The winners were','Amira, from Year 6','Leo, from Year 5','Sam, from Year 4'],
+  ['The museum displayed','a helmet, found in Kent','a sword, found in Essex','a brooch, found in Norfolk']];
+ const BUL=[['a torch','a map','a whistle'],['a sleeping bag','a warm coat','a water bottle'],['wash your hands','tie back long hair','wear an apron'],['arrive by nine','bring a packed lunch','wear sensible shoes']];
+ const C6=s=>s[0].toUpperCase()+s.slice(1);
+ GEN.y6e=[
+  ()=>one2([()=>{const [a,b]=P(CL6);return M('Which sentence uses a colon correctly?',`${a}: ${b}.`,[`${a} ${b.split(', ')[0]}: ${b.split(', ').slice(1).join(', ')}.`,`${a}; ${b}.`])},
+   ()=>{const [a,b]=P(BADC),[c,d]=P(CL6);return M('Which sentence uses a colon correctly?',`${c}: ${d}.`,[`${a}: ${b}.`,`${c} ${d}:`])},
+   ()=>{const [a,b]=P(CL6);return G('Where does the colon go?',`${a} ^ ${b}.`,':')}]),
+  ()=>one2([()=>{const [s,a,b,c]=P(SEMI6);return M('Which sentence uses semicolons correctly?',`${s} ${a}; ${b}; and ${c}.`,[`${s} ${a.replace(', ','; ')}, ${b.replace(', ','; ')} and ${c}.`,`${s}; ${a}, ${b}, and ${c}.`])},
+   ()=>{const [s,a,b,c]=P(SEMI6);return G('Where does the missing semicolon go?',`${s} ${a}; ${b} ^ and ${c}.`,';')},
+   ()=>{const [s,a,b,c]=P(SEMI6);return M(`Why are semicolons used in this list?\n${s} ${a}; ${b}; and ${c}.`,'because the items already contain commas',['because the list is a question','because each item is a full sentence'])}]),
+  ()=>one2([()=>{const [a,b,c]=P(BUL);return M('Which bullet points are punctuated consistently?',`• ${a} • ${b} • ${c}`,[`• ${C6(a)}. • ${b} • ${C6(c)}`,`• ${a}. • ${C6(b)} • ${c}`])},
+   ()=>{const [a,b,c]=P(BUL);return M('Which bullet points are punctuated consistently?',`• ${C6(a)}. • ${C6(b)}. • ${C6(c)}.`,[`• ${C6(a)}. • ${b} • ${C6(c)}.`,`• ${a}, • ${C6(b)}. • ${c}`])},
+   ()=>M(`Which punctuation mark should come before a list of bullet points?\n${P(['You will need','Remember to','Bring these items','Our rules are'])}_`,'a colon (:)',['a semicolon (;)','a full stop (.)']),
+   ()=>{const [s,a,b,c]=P(SEMI6);return M('Which sentence uses semicolons correctly?',`${s} ${a}; ${b}; and ${c}.`,[`${s} ${a}, ${b}, and ${c}.`.replace(/, ([A-Z])/g,'; $1'),`${s} ${a} ${b} ${c};`])}])];
+
+ /* ---------- Year 6: ellipsis & question tags ---------- */
+ const QT=[['It’s cold today','isn’t it',['is it','doesn’t it']],['You like pizza','don’t you',['do you','aren’t you']],['She can swim','can’t she',['can she','doesn’t she']],
+  ['They were late','weren’t they',['were they','didn’t they']],['We haven’t finished','have we',['haven’t we','did we']],['He isn’t coming','is he',['isn’t he','does he']],
+  ['You’ll help me','won’t you',['will you','don’t you']],['The film was brilliant','wasn’t it',['was it','isn’t it']],['Sam plays the drums','doesn’t he',['does he','isn’t he']],
+  ['You’ve seen this film','haven’t you',['have you','didn’t you']],['Amira won the race','didn’t she',['did she','wasn’t she']],['You can’t come tomorrow','can you',['can’t you','do you']]];
+ const NOTAG=['Is it cold today?','Did Amira win the race?','Can she swim?','Were they late?','Will you help me?','Has the film started?'];
+ const ELL=[['Sam ate an apple and Mia a banana.','ate',['an apple','and']],['I can speak French, but my brother can’t.','speak French',['can','but']],
+  ['The Romans built roads and the Saxons villages.','built',['roads','and']],['Grandma likes tea; Grandad, coffee.','likes',['tea','Grandma']],
+  ['We wanted to stay up late, but we weren’t allowed to.','stay up late',['wanted','but']],['Leo has finished his project and so has Amira.','finished her project',['has','so']],
+  ['Some children chose football; others, netball.','chose',['some','others']],['Priya will bring the drinks and Ali the cake.','will bring',['the drinks','and']]];
+ const ELLF=[['Sam ate an apple and Mia a banana.','Sam ate an apple and Mia ate a banana.','Sam ate an apple, then Mia ate a banana.'],['I can speak French, but my brother can’t.','I can speak French, but my brother can’t speak French.','I can speak French and my brother can speak French too.'],
+  ['The Romans built roads and the Saxons villages.','The Romans built roads and the Saxons built villages.','The Romans built roads, and then the Saxons built villages.'],['Priya will bring the drinks and Ali the cake.','Priya will bring the drinks and Ali will bring the cake.','Priya will bring the drinks, then Ali will bring the cake.'],
+  ['Some children chose football; others, netball.','Some children chose football; other children chose netball.','Some children chose football and some children chose netball.']];
+ GEN.y6f=[
+  ()=>one2([()=>{const [s,t,w]=P(QT);return M(`Choose the correct question tag.\n${s}, _?`,t,w)},()=>{const [s,t]=P(QT);return T('Tap all the words in the question tag.',`${s}, [${t}?]`)}]),
+  ()=>one2([()=>{const [s,t]=P(QT);return M('Which sentence ends with a question tag?',`${s}, ${t}?`,N(NOTAG,2))},
+   ()=>{const [s,t,w]=P(QT);return M(`Choose the correct question tag.\n${s}, _?`,t,w)},
+   ()=>M('Where would you most likely find a question tag?',P(['in a friendly conversation','in a chatty text message']),['in a formal letter to a council','in a science report'])]),
+  ()=>one2([()=>{const [s,a,w]=P(ELL);return M(`Ellipsis means leaving out words that the reader can work out. Which words have been left out?\n${s}`,a,w)},
+   ()=>{const [e,f,h]=P(ELLF);return M('Which sentence uses ellipsis to avoid repeating words?',e,[f,h])}])];
+
+ /* ---------- register topics ---------- */
+ const ADD=[[1,'y1d',{id:'y1e',n:'Joining with “and”',s:'Grammar',o:'How words combine to make sentences; joining words and joining clauses using “and”.'}],
+  [2,'y2d',{id:'y2e',n:'Conjunctions',s:'Grammar',o:'Joining clauses with co-ordination (and, but, or) and subordination (when, if, that, because).'}],
+  [3,'y3d',{id:'y3e',n:'Main & subordinate clauses',s:'Grammar',o:'Main clauses make sense on their own; subordinate clauses begin with a conjunction such as because, when or although.'}],
+  [5,'y5d',{id:'y5e',n:'Commas for clear meaning',s:'Punctuation',o:'Using commas to clarify meaning or avoid ambiguity in writing.'}],
+  [5,'y5e',{id:'y5f',n:'Cohesion in paragraphs',s:'Grammar',o:'Devices to build cohesion within a paragraph, e.g. then, after that, this, firstly, and pronouns that refer back.'}],
+  [6,'y6d',{id:'y6e',n:'Colons, semicolons & bullet points in lists',s:'Punctuation',o:'The colon to introduce a list, semicolons within lists, and punctuating bullet points consistently.'}],
+  [6,'y6e',{id:'y6f',n:'Ellipsis & question tags',s:'Grammar',o:'Ellipsis (leaving out words the reader can work out) and question tags in informal speech, e.g. It’s cold, isn’t it?'}]];
+ ADD.forEach(([y,after,t])=>{const yr=Y.find(v=>v.y===y),i=yr.t.findIndex(x=>x.id===after);t.q=[[],[],[]];t.y=y;yr.t.splice(i+1,0,t);TM[t.id]=t});
+
+})();
+
 Object.keys(GEN).forEach(id=>{const yr=+id[1];GEN[id]=GEN[id].map((g,l)=>()=>{let q=g();if(!q||q[0]!=='t')return q;const f=TAPX[id]&&TAPX[id][l];if(f)return f(q);return /^y\d[nvjrb]$/.test(id)&&yr<=3?wtFix(q,yr):q})});
 
 function qKey(q){return hsh(JSON.stringify(q.slice(0,4))).toString(36)}
+const RLEN=[5,8,10],RPASS=n=>Math.round(n*.75);
 function buildRound(tid,lvl){const t=TM[tid],p=P(),key=tid+lvl;p.seen=p.seen||{};const seen=new Set(p.seen[key]||[]);
  const cand=[...t.q[lvl]],g=GEN[tid]&&GEN[tid][lvl];if(g)for(let i=0;i<60;i++){try{const q=g();if(q&&q[2]!=null)cand.push(q)}catch(e){}}
  const u=new Map();cand.forEach(q=>{const k=qKey(q);if(!u.has(k))u.set(k,q)});
  const all=shuffle([...u.entries()]),fresh=all.filter(([k])=>!seen.has(k)),old=all.filter(([k])=>seen.has(k));
- let pickd=fresh.concat(old).slice(0,5);p.seen[key]=[...(p.seen[key]||[]),...pickd.map(x=>x[0])].slice(-80);
+ let pickd=fresh.concat(old).slice(0,RLEN[lvl]);p.seen[key]=[...(p.seen[key]||[]),...pickd.map(x=>x[0])].slice(-80);
  const ms=(p.miss||[]).filter(x=>x.tid===tid&&x.l===lvl&&!pickd.some(y=>y[0]===x.k)).slice(-2);
  ms.forEach((x,i)=>{pickd[pickd.length-1-i]=[x.k,x.q]});pickd=[pickd[0],...shuffle(pickd.slice(1))];
  return pickd.map(x=>x[1])}
@@ -2059,6 +2212,13 @@ const shade=str=>str.replace(/<(ellipse|circle|path|rect|polygon)\b[^>]*>/g,t=>/
 const HKEEP=['headphones','bow'];
 const HSC={gingerbread:1.75,snowball:1.5,cocoa:1.5,present:1.5,icecream:1.45,book:1.45,trophy:1.35,cracker:1.4,lolly:1.3,wand:1.3,pencil:1.3,brush:1.3,candycane:1.3,flag:1.15,balloon:1.05,umbrella:1.1,staff:1};
 const TIP={"y1a": "A sentence starts with a capital letter and ends with a full stop. Names, days of the week and I always get a capital letter too.", "y1b": "A question asks something and ends with ?. Something said loudly or with surprise ends with !.", "y1c": "Most words just add -s to make more than one. Words ending in s, x, z, ch or sh add -es: bus → buses.", "y1d": "-ing, -ed, -er and -est go on the end of a word. un- goes on the front and means 'not': unkind.", "y1n": "A noun is a person, place, animal or thing. Can you put 'a' or 'the' in front of it? Then it's probably a noun.", "y1v": "A verb is a doing or being word. Can you do it? Run, jump, eat – they're all verbs.", "y1j": "An adjective describes a noun. It tells you what something is like: big, red, fluffy.", "y1s": "Say the word slowly, look at the tricky part, then cover it and try again.", "y2a": "Statements tell you something. Questions ask (?). Commands tell someone to do something. Exclamations start with 'What' or 'How' and end with !.", "y2n": "A noun names a person, place, animal or thing. Proper nouns, like London or Sam, start with a capital letter.", "y2v": "A verb is a doing or being word. Try putting 'I' or 'they' in front: I swim, they shout.", "y2j": "An adjective describes a noun. Expanded noun phrases add adjectives: the tall, green tree.", "y2r": "An adverb tells you how, when or where a verb happens. Lots of them end in -ly: quickly, softly.", "y2b": "Noun = thing. Verb = doing. Adjective = describes a noun. Adverb = describes a verb.", "y2c": "Present tense is happening now: I play. Past tense has already happened: I played.", "y2d": "An apostrophe shows a missing letter (can't = can not) or that something belongs to someone (Sam's bag). Commas separate things in a list.", "y2s": "Say the word slowly, look at the tricky part, then cover it and try again.", "y3a": "A preposition shows where or when something is: under the table, after lunch.", "y3b": "A conjunction joins ideas: and, but, or, because, when, if, so.", "y3c": "Use 'an' before a vowel sound (an apple, an hour) and 'a' before other sounds (a dog). Word families share the same root word.", "y3d": "Inverted commas go around the exact words someone says. The punctuation goes inside them: \"Help!\" shouted Ben.", "y3n": "A noun names a person, place, thing or idea. Collective nouns name a group: a flock of birds.", "y3v": "A verb is a doing or being word. The present perfect uses has or have: She has finished.", "y3j": "An adjective describes a noun. Comparatives compare two (bigger), superlatives compare more (biggest).", "y3r": "Adverbs tell you how, when, where or how often something happens.", "y3s": "Look for the tricky part of the word, then cover it and try again.", "y4a": "A fronted adverbial comes at the start of a sentence and tells you when, where or how. Put a comma after it: Later that day, we left.", "y4b": "In Standard English we say 'we were' not 'we was', and 'I did' not 'I done'.", "y4c": "One owner: the dog's bone. Plural owners ending in s: the dogs' bones – the apostrophe goes after the s.", "y4d": "Pronouns replace nouns (he, she, it, they). Determiners come before nouns (the, a, some, those).", "y4n": "A noun phrase is a group of words built around a noun: the old wooden boat with a red sail.", "y4v": "A verb is a doing or being word. Check the tense: is it happening now, did it happen, or will it happen?", "y4j": "An adjective describes a noun. Choose precise adjectives: 'enormous' says more than 'big'.", "y4r": "An adverbial tells you how, when, where or how often. It can be one word or a phrase: in the morning.", "y4s": "Look for the tricky part of the word, then cover it and try again.", "y5a": "A relative clause adds information about a noun. It starts with who, which, where, when, whose or that.", "y5b": "Modal verbs show how likely something is: might and could = maybe, will and must = definitely.", "y5c": "Parenthesis adds extra information. Use brackets, dashes or commas around it. The sentence still makes sense without it.", "y5d": "Prefixes like re-, dis- and mis- change meaning. Suffixes like -ate, -ise and -ify turn words into verbs.", "y5n": "A noun names a person, place, thing or idea. Abstract nouns are ideas you can't touch: bravery, joy.", "y5v": "A verb is a doing or being word. Modal verbs (can, might, should) go with a main verb.", "y5j": "An adjective describes a noun. Some adjectives are made from other words: fame → famous.", "y5r": "Adverbs and adverbials show how, when, where or how likely: perhaps, surely, later.", "y5s": "Look for the tricky part of the word, then cover it and try again.", "y6a": "Active: the subject does the action (The cat chased the mouse). Passive: the action is done to the subject (The mouse was chased by the cat).", "y6b": "Formal language suits serious writing. The subjunctive is used for wishes or demands: If I were you…", "y6c": "Synonyms mean the same or nearly the same. Antonyms mean the opposite.", "y6d": "A semicolon joins two linked sentences. A colon introduces a list or explanation. A hyphen joins words: man-eating.", "y6n": "The subject does the verb. The object has the verb done to it: The dog (subject) chased the ball (object).", "y6v": "A verb is a doing or being word. Check the tense and whether it is active or passive.", "y6j": "An adjective describes a noun. Check whether it is comparing (-er, more) or the most (-est, most).", "y6r": "Adverbs and adverbials link ideas across a text: however, meanwhile, as a result.", "y6s": "Look for the tricky part of the word, then cover it and try again."};
+Object.assign(TIP,{y1e:'“And” is a joining word. It can join two things (a cat and a dog) or two ideas (I ran and I jumped).',
+  y2e:'Conjunctions join ideas. Use “and” to add, “but” to show a difference, “or” for a choice, “because” to say why, “if” for a condition, “when” for time and “that” after words like hope or said.',
+  y3e:'A main clause makes sense on its own. A subordinate clause starts with a word like because, when or although and does not make sense on its own. If the subordinate clause comes first, put a comma after it.',
+  y5e:'A comma can change the meaning! Put a comma after an opening clause so the reader does not join the wrong words together (While Mum was cooking, the dog barked).',
+  y5f:'Link sentences in a paragraph with words like firstly, next and finally, and with words that point back, like it, they, this and these.',
+  y6e:'Use a colon after a complete sentence to introduce a list. Use semicolons between items that already contain commas. Bullet points must all be punctuated the same way.',
+  y6f:'Ellipsis leaves out words the reader can work out (Sam ate an apple and Mia [ate] a banana). A question tag turns a statement into a question: It’s cold, isn’t it?'});
 function hero(cid,w,o={}){
  const A=AN[cid]||AN.panda;w=w||{};const bc=(ITM[w.belt]||ITM.b_white).c,gc=(ITM[w.gi]||ITM.gi_white).c;
  const nk=w.neck&&NECK[w.neck]?NECK[w.neck]():['',''];const [a,b]=A.ex||[82,118],ey=A.ey||88;
@@ -2183,10 +2343,13 @@ function toggleFS(){const d=document,el=d.documentElement;try{if(isFS()){(d.exit
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{bar.innerHTML=vBar()}));
 function vBar(){const p=P(),inG=p&&S.scr!=='profiles';
  return `<button class="logo" data-a="${inG?'home':'profiles'}">${IC.logo}<span class="lt">Grammar Dojo <small style="font-size:.55em;background:#ffd43b;color:#2a1b12;border-radius:6px;padding:1px 6px;vertical-align:middle">PREVIEW</small></span></button>${inG?`<span class="coins" aria-label="${p.coins} coins">${IC.coin}<b>${nf(p.coins)}</b></span><button class="ibtn shopb" data-a="shop" aria-label="Shop">${IC.bag}</button><button class="chip-me" data-a="profiles" aria-label="Switch player (now ${esc(p.name)})">${hero(p.char,p.wear,{head:1})}<span>${esc(p.name)}</span></button>`:''}<span class="sndw"><button class="ibtn" data-a="sndm" aria-label="Sound and screen" aria-haspopup="true" aria-expanded="${!!S.menu}">${DB.set.music||DB.set.sfx?IC.snd:IC.sndOff}</button>${S.menu?`<div class="qmenu" role="menu"><button role="menuitemcheckbox" aria-checked="${DB.set.music}" data-a="music">${DB.set.music?IC.note:IC.noteOff}<span>Music</span><i class="sw${DB.set.music?' on':''}"></i></button><button role="menuitemcheckbox" aria-checked="${DB.set.sfx}" data-a="sfxt">${IC.snd}<span>Sound effects</span><i class="sw${DB.set.sfx?' on':''}"></i></button>${document.fullscreenEnabled||document.webkitFullscreenEnabled?`<button role="menuitemcheckbox" aria-checked="${isFS()}" data-a="fs">${isFS()?IC.fsx:IC.fs}<span>Full screen</span><i class="sw${isFS()?' on':''}"></i></button>`:''}</div>`:''}</span><button class="ibtn" data-a="settings" aria-label="Settings">${IC.gear}</button>${authOn()?(loadSess()?`<button class="acctb on" data-a="acct" aria-label="Teacher account: ${esc(SESS.email)}" title="${esc(SESS.email)}"><span>${esc((SESS.email||'T')[0].toUpperCase())}</span></button>`:`<button class="acctb" data-a="acct" aria-label="Teacher sign in">${IC.user}<span class="lt">Sign in</span></button>`):''}`}
+const QRSVG='<svg class="qrsvg" viewBox="-4 -4 37 37" shape-rendering="crispEdges" role="img" aria-label="QR code for grammardojo.co.uk/play"><rect x="-4" y="-4" width="37" height="37" fill="#fff"/><path d="M0 0h7v1h-7zM8 0h1v1h-1zM10 0h2v1h-2zM15 0h5v1h-5zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM14 1h2v1h-2zM18 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h3v1h-3zM13 2h3v1h-3zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h2v1h-2zM11 3h2v1h-2zM16 3h2v1h-2zM19 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM9 4h5v1h-5zM17 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM14 5h1v1h-1zM18 5h3v1h-3zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h1v1h-1zM10 7h5v1h-5zM17 7h4v1h-4zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM11 8h4v1h-4zM16 8h4v1h-4zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM2 9h4v1h-4zM7 9h4v1h-4zM12 9h1v1h-1zM15 9h10v1h-10zM28 9h1v1h-1zM0 10h1v1h-1zM4 10h1v1h-1zM6 10h2v1h-2zM9 10h1v1h-1zM14 10h2v1h-2zM20 10h3v1h-3zM26 10h2v1h-2zM0 11h2v1h-2zM4 11h2v1h-2zM7 11h3v1h-3zM11 11h5v1h-5zM18 11h1v1h-1zM20 11h5v1h-5zM28 11h1v1h-1zM3 12h4v1h-4zM8 12h3v1h-3zM16 12h4v1h-4zM25 12h2v1h-2zM0 13h1v1h-1zM2 13h2v1h-2zM7 13h3v1h-3zM13 13h1v1h-1zM19 13h2v1h-2zM22 13h1v1h-1zM26 13h3v1h-3zM3 14h1v1h-1zM5 14h2v1h-2zM8 14h3v1h-3zM14 14h1v1h-1zM17 14h4v1h-4zM22 14h2v1h-2zM26 14h3v1h-3zM0 15h2v1h-2zM3 15h2v1h-2zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM19 15h2v1h-2zM24 15h1v1h-1zM27 15h1v1h-1zM1 16h1v1h-1zM4 16h1v1h-1zM6 16h3v1h-3zM10 16h1v1h-1zM12 16h1v1h-1zM18 16h4v1h-4zM23 16h3v1h-3zM27 16h1v1h-1zM1 17h4v1h-4zM8 17h3v1h-3zM13 17h1v1h-1zM18 17h1v1h-1zM20 17h2v1h-2zM23 17h1v1h-1zM25 17h3v1h-3zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h3v1h-3zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM18 18h1v1h-1zM21 18h1v1h-1zM26 18h1v1h-1zM3 19h2v1h-2zM9 19h1v1h-1zM11 19h2v1h-2zM15 19h3v1h-3zM19 19h2v1h-2zM22 19h2v1h-2zM26 19h1v1h-1zM0 20h4v1h-4zM6 20h3v1h-3zM11 20h3v1h-3zM15 20h4v1h-4zM20 20h7v1h-7zM8 21h1v1h-1zM10 21h2v1h-2zM13 21h3v1h-3zM17 21h2v1h-2zM20 21h1v1h-1zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h3v1h-3zM13 22h1v1h-1zM16 22h5v1h-5zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h4v1h-4zM15 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM10 24h2v1h-2zM14 24h1v1h-1zM17 24h1v1h-1zM20 24h5v1h-5zM26 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h1v1h-1zM11 25h1v1h-1zM13 25h3v1h-3zM17 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM24 25h2v1h-2zM27 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h7v1h-7zM20 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM20 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM15 28h2v1h-2zM18 28h3v1h-3zM27 28h1v1h-1z" fill="#000"/></svg>';
+const qrOn=()=>authOn()&&!!SESS;
 function vProfiles(){
  const demo=[['fox',{hat:'hb_blue',belt:'b_orange'}],['panda',{hat:'hb_red',belt:'b_black',neck:'cape_r'}],['owl',{hat:'beanie',belt:'b_green',eyes:'round_g'}]];
  return `<section class="intro"><div><h1>Grammar Dojo</h1><p class="lead">Grammar, punctuation and spelling training for Years 1 to 6.</p></div><div class="trio">${demo.map(([c,w],i)=>hero(c,w,{cls:'bob',style:`animation-delay:${i*.35}s`})).join('')}</div></section>
  <div class="card"><h2>Who's training today?</h2><div class="plist">${DB.profiles.map((p,i)=>{const nc=Object.values(p.cups||{}).reduce((a,c)=>a+(+c||0),0);return `<button style="--i:${i}" class="pbtn" data-a="pick" data-v="${p.id}"><span class="pstage">${hero(p.char,{...p.wear,bg:p.wear.bg||'bg_dojo'})}</span><span class="pname">${esc(p.name)}</span><span class="pmeta"><span>${cup(nc?3:0,20)}${nc}</span><span>${IC.coin}${nf(p.coins)}</span></span></button>`}).join('')}<button class="pbtn add" data-a="newp"><span class="pstage"><span class="plus" aria-hidden="true">+</span></span><span class="pname">New ninja</span><span class="pmeta"><span>Make your ninja</span></span></button></div></div>
+ ${qrOn()?`<div class="card qrcard"><button class="qrbtn" data-a="qrbig" aria-label="Show the QR code bigger">${QRSVG}</button><div><h2>Scan to play</h2><p>Children can point a tablet or phone camera at this code to open the game straight away.</p><p class="qrurl">grammardojo.co.uk/play</p><button class="btn sm" data-a="qrbig">Show it big</button><p class="hint">Only you can see this because you are signed in as a teacher.</p></div></div>`:''}
  <p class="row cen"><button class="link" data-a="movein">Got a progress code?</button><button class="link" data-a="teacher">Teacher area</button></p>`}
 const SEAI=()=>IT.filter(i=>i.season&&i.p>0&&inSeason(i)).sort((a,b)=>a.p-b.p).map(i=>i.id);
 const SEAN=()=>({11:'Christmas',9:'Halloween',0:'Winter',5:'Summer',6:'Summer',7:'Summer'})[new Date().getMonth()]||'Seasonal';
@@ -2265,6 +2428,7 @@ function vUnlock(){const p=P(),id=S.cq[0],more=S.cq.length>1,ch=isC(id),it=ch?CH
  const how=ch?(it.yr?`You finished every Year ${it.yr} topic!`:it.myth?'A mythical ninja joins your dojo!':'A new ninja joins your dojo!'):(TRDONE[id]||'');
  return `<div class="unlockm"><div class="rays" aria-hidden="true"></div><div class="ucard" role="dialog" aria-modal="true" aria-labelledby="uh"><div class="ubanner"><span>${ch?(it.myth?'Mythical ninja unlocked!':'New ninja unlocked!'):'New unlock!'}</span></div><div class="uart">${art}</div><h2 id="uh">${esc(it.n)}</h2>${how?`<p class="uhow">${esc(how)}</p>`:''}<div class="row cen"><button class="btn red big" data-a="uwear" data-v="${id}">${IC.hanger}${ch?'Play as '+esc(it.n.split(' ')[0]):'Wear it now'}</button><button class="btn big" data-a="unext">${more?'Next →':'Awesome!'}</button></div>${more?`<p class="umore">${S.cq.length-1} more to see</p>`:''}</div></div>`}
 function vModal(){const m=S.modal;if(!m)return '';if(m==='unlock')return S.cq&&S.cq.length?vUnlock():'';let h='';
+ if(m==='qr')h=`<h2>Scan to play Grammar Dojo</h2><div class="qrbig">${QRSVG}</div><p class="qrurl">grammardojo.co.uk/play</p><button class="btn" data-a="close">Close</button>`;
  if(m==='newp')h=`<h2>New ninja</h2><form data-f="mkp"><label for="pname">What's your name?</label><p><input class="field" id="pname" maxlength="16" autocomplete="off" required></p><div class="row"><button class="btn red">Start training</button><button type="button" class="btn plain" data-a="close">Cancel</button></div></form>`;
  if(m==='settings'){const voiceUI=()=>{const L=voiceList();return `<div class="vbox"><label for="vsel">Reading voice</label><div class="row"><select id="vsel" class="field"><option value="">Best available</option>${L.map(v=>`<option value="${esc(v.name)}"${DB.set.voice===v.name?' selected':''}>${esc(v.name.replace(/^(Microsoft|Google|Apple) /,''))} (${esc(v.lang)})</option>`).join('')}</select><button type="button" class="btn sm plain" data-a="vtest">Test</button></div><div class="seg" role="radiogroup" aria-label="Reading speed">${[['slow','Slower'],['normal','Normal']].map(([k,l])=>`<button type="button" role="radio" aria-checked="${(DB.set.vrate||'slow')===k}" class="segb${(DB.set.vrate||'slow')===k?' on':''}" data-a="vrate" data-v="${k}">${l}</button>`).join('')}</div></div>`};
 const tg=(k,l)=>`<label class="tg"><input type="checkbox" data-s="${k}"${DB.set[k]?' checked':''}>${l}</label>`;
@@ -2383,7 +2547,7 @@ function chkTyped(){const q=cq(),c=S.cur;if(c.done)return;const inp=$('#ans');if
  answer(ok,(q[0]==='w'?'It is spelt: ':'The answer is: ')+target)}
 function cover(){const c=S.cur;if(!c||c.phase!=='look'||S.scr!=='quiz')return;clearTimeout(c.tm);c.phase='write';render()}
 function addDaily(p,lines){if(p.day!==today()){p.day=today();lines.push(['daily',5]);return 5}return 0}
-function finishLvl(){const Q=S.Q,p=P(),t=TM[Q.tid],n=Q.list.length,pass=Q.right>=4,perfect=Q.right===n;stopTimers();
+function finishLvl(){const Q=S.Q,p=P(),t=TM[Q.tid],n=Q.list.length,pass=Q.right>=RPASS(n),perfect=Q.right===n;stopTimers();
  const lines=[['correct',Q.right]];let base=Q.right;
  if(pass){const b=[10,20,30][Q.lvl];lines.push([LV[Q.lvl]+' level',b]);base+=b}
  if(perfect){lines.push(['perfect',10]);base+=10}
@@ -2392,7 +2556,7 @@ function finishLvl(){const Q=S.Q,p=P(),t=TM[Q.tid],n=Q.list.length,pass=Q.right>
  let total=base+addDaily(p,lines);p.coins+=total;
  let newCup=false;if(pass&&(p.cups[Q.tid]||0)<Q.lvl+1){p.cups[Q.tid]=Q.lvl+1;newCup=true}
  const unl=checkUnlocks();save();
- S.R={tid:Q.tid,tn:t.n,yr:t.y,lvl:Q.lvl,right:Q.right,n,pass,newCup,lines,total,unl,good:pass,title:perfect?'Perfect! Hi-yah!':pass?'Level complete!':'Keep training!',msg:pass?'':'Get 4 right to win the cup!'};
+ S.R={tid:Q.tid,tn:t.n,yr:t.y,lvl:Q.lvl,right:Q.right,n,pass,newCup,lines,total,unl,good:pass,title:perfect?'Perfect! Hi-yah!':pass?'Level complete!':'Keep training!',msg:pass?'':`Get ${RPASS(n)} right to win the cup!`};
  go('result');sfx(newCup||unl.length?'cup':'coin');if(newCup||unl.length)confetti();celebrate(unl)}
 function finishCh(){const Q=S.Q;if(!Q||Q.mode!=='ch'||Q.over)return;Q.over=true;const p=P();stopTimers();
  const sc=Q.right,k='y'+Q.yr,best=p.hs[k]||0,nb=sc>best&&sc>0;if(sc>best)p.hs[k]=sc;
@@ -2493,6 +2657,7 @@ function act(a,v,el){const p=P();
  case 'music':DB.set.music=!DB.set.music;save();DB.set.music?startMusic():stopMusic();bar.innerHTML=vBar();break;
  case 'settings':S.modal='settings';renderModal();break;
  case 'teacher':openTeacher();break;
+ case 'qrbig':if(qrOn()){S.modal='qr';renderModal()}break;
  case 'acct':if(!authOn()){openTeacher();break}if(loadSess()){S.modal='acct'}else{S.amode='in';S.amsg='';S.modal='signin'}renderModal();break;
  case 'amode':S.aem=($('#aem')||{}).value||S.aem||'';S.amode=v;S.amsg='';renderModal();break;
  case 'signout':doSignOut().then(()=>{bar.innerHTML=vBar()});S.modal='';renderModal();bar.innerHTML=vBar();toast('Signed out');break;
