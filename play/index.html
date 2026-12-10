@@ -2549,7 +2549,7 @@ function oskKey(v){const c=S.cur,inp=$('#ans');if(!inp||!c||c.done||inp.disabled
 function chkTyped(){const q=cq(),c=S.cur;if(c.done)return;const inp=$('#ans');if(!inp)return;const v=norm(inp.value);if(!v){inp.focus();return}
  const target=q[0]==='w'?q[1]:q[2],ok=v===norm(target);inp.disabled=true;inp.classList.add(ok?'right':'wrong');$$('#qa .tyf .btn').forEach(b=>{if(!b.dataset.a)b.disabled=true});$$('#qa .osk .k').forEach(b=>b.disabled=true);
  $$('#qa .osk').forEach(e=>e.remove());
- if(q[0]==='w'&&!ok){answer(false,'It is spelt: '+target,spFix(inp.value.trim(),target));try{speak(['It is spelt '+target+'.',target.split('').join(', ')+'.'])}catch(e){}}
+ if(q[0]==='w'&&!ok){answer(false,'It is spelt: '+target,spFix(inp.value.trim(),target));}
  else answer(ok,(q[0]==='w'?'It is spelt: ':'The answer is: ')+target)}
 function spFix(a,t){const A=a.toLowerCase(),B=t.toLowerCase(),n=A.length,m=B.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
