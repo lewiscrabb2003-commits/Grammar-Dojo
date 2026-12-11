@@ -294,6 +294,15 @@ label.btn{cursor:pointer}
 .gap{width:36px;height:58px}
 .need{margin:0}
 .fb2{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font:800 22px/1.2 'Baloo 2','Baloo fb',system-ui,sans-serif}
+.ksent{margin-top:16px;background:#fffdf7;border:3px solid var(--line);border-radius:16px;padding:18px 20px;font:600 clamp(22px,2.8vw,30px)/2.1 Lexend,'Lexend fb',system-ui,sans-serif;text-align:left}
+.kg{display:inline-block;vertical-align:middle;min-width:44px;height:52px;margin:0 3px;border:3px dashed #9c8f78;border-radius:10px;background:#fff;font:800 1.15em/1 Lexend,system-ui,sans-serif;color:var(--ink);cursor:pointer;padding:0 6px}
+.kg.sel{border-style:solid;border-color:#1c7ed6;background:#e7f3ff;box-shadow:0 0 0 4px #a5d8ff}.kg.full{border-style:solid;border-color:var(--ink)}.kg.over{background:#d0ebff;border-color:#1c7ed6}
+.kg.right{background:#c9f2d1!important;border-color:var(--good)!important}.kg.wrong{background:#ffd8c2!important;border-color:#e8590c!important}.kg s{font-size:.6em;color:#c2410c;margin-right:8px;font-weight:700;text-decoration-thickness:3px}.kg.wrong{color:#1b6b33}
+.kpal{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px}
+.kmark{width:72px;height:72px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:0 5px 0 var(--ink);font:800 40px/1 Lexend,system-ui,sans-serif;color:var(--ink);cursor:grab;touch-action:none;user-select:none}
+.kmark:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}.kmark:disabled{opacity:.45;cursor:default}
+.kghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-60%) scale(1.1);opacity:.92}
+@media (max-width:600px){.kmark{width:60px;height:60px;font-size:34px}.kg{height:46px;min-width:38px}}
 .ptoks{margin-top:14px;background:#fffdf7;border:3px solid var(--line);border-radius:16px;padding:16px 20px;max-width:46em;font-size:clamp(20px,2.4vw,25px);text-align:left}
 .pline{margin:0 0 4px;line-height:2;word-spacing:.05em}
 .ptoks .tok{font:500 1em/1.25 Lexend,'Lexend fb',system-ui,sans-serif;letter-spacing:.01em;padding:4px 3px;margin:0 -1px;border:0;border-radius:7px;background:transparent;box-shadow:none;color:var(--ink);text-decoration:none}
@@ -1689,6 +1698,42 @@ const TAPX={
   Y.find(v=>v.y===y).t.push(t);TM[id]=t});
 })();
 
+/* ================= YEAR 3 PUNCTUATION (with fill-the-gap marks) ================= */
+(()=>{
+ const P=pk,N=pkn,M=mc,one2=fs=>P(fs)();
+ const T=(pr,s)=>{const w=[],a=[];let on=false;s.split(' ').forEach((tok,i)=>{let t=tok;if(t.startsWith('[')){on=true;t=t.slice(1)}const m=t.match(/\]([^\]]*)$/),e=!!m;if(e)t=t.slice(0,m.index)+m[1];if(on)a.push(i);w.push(t);if(e)on=false});return ['t',pr,w.join(' '),a]};
+ const K=(pr,parts,ans,pal)=>['k',pr,parts,ans,pal];
+ const END=[['The cat is asleep on the sofa','.'],['We are going swimming after school','.'],['My brother has a new red bike','.'],['The library opens at nine o’clock','.'],['Our class is growing beans','.'],['The owl hooted in the dark wood','.'],
+  ['Where did you put my coat','?'],['What time does the film start','?'],['Have you finished your homework','?'],['Why is the sky blue','?'],['Do you like spaghetti','?'],['Who left the gate open','?'],
+  ['What a huge spider that is','!'],['How fast the cheetah runs','!'],['What a brilliant goal','!'],['How tall that giraffe is','!'],['What a mess you have made','!'],['How cold the water is','!']];
+ const MN={'.':'full stop (.)','?':'question mark (?)','!':'exclamation mark (!)'};
+ const LIST=[['At the zoo we saw','lions','tigers and zebras','.'],['For my packed lunch I have','a sandwich','an apple and a yoghurt','.'],['Mum bought','eggs','milk and bread at the shop','.'],
+  ['Our flag is','red','white and blue','.'],['Did you pack','a towel','a hat and some sun cream','?'],['Can you see','the moon','the stars and the planets','?'],['Would you like','pizza','pasta or soup','?'],
+  ['What a lot of','cakes','buns and biscuits there are','!'],['In the garden there are','roses','daisies and tulips','.'],['My favourite colours are','green','purple and gold','.'],
+  ['Have you met','Sam','Priya and Leo','?'],['How noisy the','ducks','geese and swans are','!']];
+ const GOLD=[[['I don','t like carrots',' peas or beans',''],['’',',','.']],[['Sam','s bag has a book',' a pencil and a ruler in it',''],['’',',','.']],[['Can','t we have chips',' burgers and ice cream',''],['’',',','?']],
+  [['Where','s my hat',' scarf and gloves',''],['’',',','?']],[['What a mess the dog','s made with the mud',' leaves and sticks',''],['’',',','!']],[['Mia','s favourite animals are owls',' foxes and badgers',''],['’',',','.']],
+  [['We','re going to visit Nan',' Grandad and my cousins',''],['’',',','.']],[['Did you see Ben','s puppy',' kitten and rabbit',''],['’',',','?']],[['The teacher','s desk had pens',' books and a mug on it',''],['’',',','.']],
+  [['I','m taking a coat',' a hat and an umbrella',''],['’',',','.']],[['Who','s got my ruler',' rubber and glue stick',''],['’',',','?']],[['How lovely Ella','s pictures of the sea',' sky and sand are',''],['’',',','!']]];
+ const CAP1=['We visited [london] in the holidays.','My best friend is called [ruby].','[the] dog barked at the postman.','On [friday] we have PE.','Every summer we go to [cornwall].','Next week [i] am going to a party.',
+  '[our] class has a pet hamster.','We sailed down the River [thames] on a boat.','My birthday is in [june].','Grandad was born in [ireland].'];
+ const CAP2=['[my] cousin [ella] lives in Leeds.','We flew to [spain] on [tuesday].','[last] week [sam] lost a tooth.','In [august] we went to [wales].','[tom] and [ali] play football on Sundays.','Can [i] come to your party on [saturday]?','[the] [romans] built long, straight roads.','Our dog [biscuit] was born in [march].'];
+ const CAP3=['[on] [monday] [zara] started at our school.','[last] [christmas] we went to [scotland].','[in] [march] [ava] turned eight.','[did] [leo] go to [france]?','[every] [friday] [miss] Khan reads us a story.','[my] friend [omar] is from [egypt].'];
+ const full=(parts,ans)=>parts.map((p,i)=>p+(ans[i]||'')).join('');
+ const end1=()=>{const [s,e]=P(END);return K('Drag or tap the correct mark into the gap.',[s,''],[e],['.','?','!'])};
+ const list2=()=>{const [a,b,c,e]=P(LIST);return K('Put the missing punctuation into the gaps.',[`${a} ${b}`,` ${c}`,''],[',',e],['.',',','?','!'])};
+ const gold3=()=>{const [p,a]=P(GOLD);return K('Put the missing punctuation into the gaps.',p,a,['.',',','?','!','’'])};
+ GEN.y3f=[
+  ()=>one2([end1,end1,()=>T('Tap the word that needs a capital letter.',P(CAP1)),()=>{const [s,e]=P(END);return M(`Which mark ends this sentence?\n${s} _`,MN[e],Object.keys(MN).filter(x=>x!==e).map(x=>MN[x]))},
+   ()=>{const [s,e]=P(END);return M('Which sentence is punctuated correctly?',s+e,[s[0].toLowerCase()+s.slice(1)+e,s+(e==='?'?'.':'?')])}]),
+  ()=>one2([list2,list2,()=>T('Tap the words that need capital letters.',P(CAP2)),
+   ()=>{const [a,b,c,e]=P(LIST),cw=c.split(' ');return M('Which sentence uses a comma correctly?',`${a} ${b}, ${c}${e}`,[`${a}, ${b} ${c}${e}`,`${a} ${b} ${cw[0]}, ${cw.slice(1).join(' ')}${e}`])}]),
+  ()=>one2([gold3,gold3,()=>T('Tap the words that need capital letters.',P(CAP3)),
+   ()=>{const [p,a]=P(GOLD),plain=full(p,a.map((x,i)=>i?x:'')),w=plain.replace(/[.,?!]/g,'').split(' '),bad=(p[0].split(' ').pop()+p[1].split(' ')[0]);return M(`Which word is missing an apostrophe?\n${plain}`,bad,N(w.filter(x=>x!==bad&&x.length>2),2))}])];
+ const t={id:'y3f',n:'Punctuation',s:'Punctuation',o:'Capital letters, full stops, question marks, exclamation marks, commas in lists and apostrophes.',q:[[],[],[]],y:3};
+ const yr=Y.find(v=>v.y===3),i=yr.t.findIndex(x=>x.id==='y3d');yr.t.splice(i+1,0,t);TM.y3f=t;
+})();
+
 Object.keys(GEN).forEach(id=>{const yr=+id[1];GEN[id]=GEN[id].map((g,l)=>()=>{let q=g();if(!q||q[0]!=='t')return q;const f=TAPX[id]&&TAPX[id][l];if(f)return f(q);return /^y\d[nvjrb]$/.test(id)&&yr<=3?wtFix(q,yr):q})});
 
 function qKey(q){return hsh(JSON.stringify(q.slice(0,4))).toString(36)}
@@ -2351,6 +2396,7 @@ const shade=str=>str.replace(/<(ellipse|circle|path|rect|polygon)\b[^>]*>/g,t=>/
 const HKEEP=['headphones','bow'];
 const HSC={gingerbread:1.75,snowball:1.5,cocoa:1.5,present:1.5,icecream:1.45,book:1.45,trophy:1.35,cracker:1.4,lolly:1.3,wand:1.3,pencil:1.3,brush:1.3,candycane:1.3,flag:1.15,balloon:1.05,umbrella:1.1,staff:1};
 const TIP={"y1a": "A sentence starts with a capital letter and ends with a full stop. Names, days of the week and I always get a capital letter too.", "y1b": "A question asks something and ends with ?. Something said loudly or with surprise ends with !.", "y1c": "Most words just add -s to make more than one. Words ending in s, x, z, ch or sh add -es: bus → buses.", "y1d": "-ing, -ed, -er and -est go on the end of a word. un- goes on the front and means 'not': unkind.", "y1n": "A noun is a person, place, animal or thing. Can you put 'a' or 'the' in front of it? Then it's probably a noun.", "y1v": "A verb is a doing or being word. Can you do it? Run, jump, eat – they're all verbs.", "y1j": "An adjective describes a noun. It tells you what something is like: big, red, fluffy.", "y1s": "Say the word slowly, look at the tricky part, then cover it and try again.", "y2a": "Statements tell you something. Questions ask (?). Commands tell someone to do something. Exclamations start with 'What' or 'How' and end with !.", "y2n": "A noun names a person, place, animal or thing. Proper nouns, like London or Sam, start with a capital letter.", "y2v": "A verb is a doing or being word. Try putting 'I' or 'they' in front: I swim, they shout.", "y2j": "An adjective describes a noun. Expanded noun phrases add adjectives: the tall, green tree.", "y2r": "An adverb tells you how, when or where a verb happens. Lots of them end in -ly: quickly, softly.", "y2b": "Noun = thing. Verb = doing. Adjective = describes a noun. Adverb = describes a verb.", "y2c": "Present tense is happening now: I play. Past tense has already happened: I played.", "y2d": "An apostrophe shows a missing letter (can't = can not) or that something belongs to someone (Sam's bag). Commas separate things in a list.", "y2s": "Say the word slowly, look at the tricky part, then cover it and try again.", "y3a": "A preposition shows where or when something is: under the table, after lunch.", "y3b": "A conjunction joins ideas: and, but, or, because, when, if, so.", "y3c": "Use 'an' before a vowel sound (an apple, an hour) and 'a' before other sounds (a dog). Word families share the same root word.", "y3d": "Inverted commas go around the exact words someone says. The punctuation goes inside them: \"Help!\" shouted Ben.", "y3n": "A noun names a person, place, thing or idea. Collective nouns name a group: a flock of birds.", "y3v": "A verb is a doing or being word. The present perfect uses has or have: She has finished.", "y3j": "An adjective describes a noun. Comparatives compare two (bigger), superlatives compare more (biggest).", "y3r": "Adverbs tell you how, when, where or how often something happens.", "y3s": "Look for the tricky part of the word, then cover it and try again.", "y4a": "A fronted adverbial comes at the start of a sentence and tells you when, where or how. Put a comma after it: Later that day, we left.", "y4b": "In Standard English we say 'we were' not 'we was', and 'I did' not 'I done'.", "y4c": "One owner: the dog's bone. Plural owners ending in s: the dogs' bones – the apostrophe goes after the s.", "y4d": "Pronouns replace nouns (he, she, it, they). Determiners come before nouns (the, a, some, those).", "y4n": "A noun phrase is a group of words built around a noun: the old wooden boat with a red sail.", "y4v": "A verb is a doing or being word. Check the tense: is it happening now, did it happen, or will it happen?", "y4j": "An adjective describes a noun. Choose precise adjectives: 'enormous' says more than 'big'.", "y4r": "An adverbial tells you how, when, where or how often. It can be one word or a phrase: in the morning.", "y4s": "Look for the tricky part of the word, then cover it and try again.", "y5a": "A relative clause adds information about a noun. It starts with who, which, where, when, whose or that.", "y5b": "Modal verbs show how likely something is: might and could = maybe, will and must = definitely.", "y5c": "Parenthesis adds extra information. Use brackets, dashes or commas around it. The sentence still makes sense without it.", "y5d": "Prefixes like re-, dis- and mis- change meaning. Suffixes like -ate, -ise and -ify turn words into verbs.", "y5n": "A noun names a person, place, thing or idea. Abstract nouns are ideas you can't touch: bravery, joy.", "y5v": "A verb is a doing or being word. Modal verbs (can, might, should) go with a main verb.", "y5j": "An adjective describes a noun. Some adjectives are made from other words: fame → famous.", "y5r": "Adverbs and adverbials show how, when, where or how likely: perhaps, surely, later.", "y5s": "Look for the tricky part of the word, then cover it and try again.", "y6a": "Active: the subject does the action (The cat chased the mouse). Passive: the action is done to the subject (The mouse was chased by the cat).", "y6b": "Formal language suits serious writing. The subjunctive is used for wishes or demands: If I were you…", "y6c": "Synonyms mean the same or nearly the same. Antonyms mean the opposite.", "y6d": "A semicolon joins two linked sentences. A colon introduces a list or explanation. A hyphen joins words: man-eating.", "y6n": "The subject does the verb. The object has the verb done to it: The dog (subject) chased the ball (object).", "y6v": "A verb is a doing or being word. Check the tense and whether it is active or passive.", "y6j": "An adjective describes a noun. Check whether it is comparing (-er, more) or the most (-est, most).", "y6r": "Adverbs and adverbials link ideas across a text: however, meanwhile, as a result.", "y6s": "Look for the tricky part of the word, then cover it and try again."};
+Object.assign(TIP,{y3f:'Every sentence starts with a capital letter. A statement ends with a full stop, a question with a question mark, and an exclamation (starting What or How) with an exclamation mark. Commas separate items in a list. An apostrophe shows missing letters (don’t) or belonging (Sam’s bag).'});
 Object.assign(TIP,{y3p:'Read each sentence slowly. Check: capital letters, end punctuation, commas in lists, apostrophes and speech marks.',y4p:'Check capital letters, end punctuation, commas in lists and after fronted adverbials, apostrophes and speech punctuation.',y5p:'Check capitals, end punctuation, commas, apostrophes, speech punctuation and brackets or commas around extra information.',y6p:'Check every sentence: capitals, commas, apostrophes, speech punctuation, brackets, semicolons between main clauses and colons before lists.'});
 Object.assign(TIP,{y1e:'“And” is a joining word. It can join two things (a cat and a dog) or two ideas (I ran and I jumped).',
   y2e:'Conjunctions join ideas. Use “and” to add, “but” to show a difference, “or” for a choice, “because” to say why, “if” for a condition, “when” for time and “that” after words like hope or said.',
@@ -2523,6 +2569,7 @@ function vQuiz(){const Q=S.Q,c=S.cur,q=Q.list[Q.i],p=P(),t=Q.mode==='lvl'?TM[Q.t
  const CK=true;const ckRow=()=>CK?`<div class="chkrow"><button class="btn red big" id="qchk" data-a="qchk"${c.done||!hasSel(q,c)?' disabled':''}>${IC.check}Check</button></div>`:'';
  if(q[0]==='m'){const n=c.opts.length;body=`<div class="opts2 n${n}">${c.opts.map((o,k)=>`<button class="opt2${o.t.length<2?' mark':''}${k===2?' lt':''}${CK&&c.selo===o.i?' sel':''}" style="--oc:${OC[k%4]};--i:${k}" data-a="opt" data-v="${o.i}" aria-pressed="${CK&&c.selo===o.i}"><svg viewBox="0 0 24 24" class="shp" aria-hidden="true">${SH[k%4]}</svg><span>${esc(o.t)}</span></button>`).join('')}</div>${ckRow()}`}
  else if(q[0]==='t'&&q[4]&&q[4].fix)body=paraBody(q,c)+ckRow();
+ else if(q[0]==='k')body=kBody(q,c)+ckRow();
  else if(q[0]==='t')body=(q[3].length>1?`<p class="need"><b>${q[3].length} to find</b><span id="need">${CK?`Chosen ${c.sel.length}`:`Found 0 of ${q[3].length}`}</span></p>`:'')+`<div class="toks${q[4]&&q[4].fix?' para':''}">${q[2].split(' ').map((w,i)=>`<button class="tok${CK&&c.sel.includes(i)?' sel':''}" style="--i:${i}" data-a="tok" data-v="${i}" aria-pressed="${CK&&c.sel.includes(i)}">${esc(w)}</button>`).join('')}</div>${CK?'<p class="hint undo">Tap a word again to undo it.</p>':''}${ckRow()}`;
  else if(q[0]==='g'){const w=q[2].split(' ');body=`<div class="toks">${w.map((x,i)=>`<span class="w">${esc(x)}</span>${i<w.length-1||!/[.?!]$/.test(x)?`<button class="gap${CK&&c.selg===i?' pend':''}" data-a="gap" data-v="${i}" aria-label="Put the ${MARK[q[4]]} after ${esc(x)}" aria-pressed="${CK&&c.selg===i}">${CK&&c.selg===i?esc(q[4]):''}</button>`:''}`).join('')}</div>${CK?'<p class="hint undo">Tap a gap again to undo it.</p>':''}${ckRow()}`}
  else if(q[0]==='s'){const it=q[3],nx=it.findIndex((_,i)=>c.pl[i]<0),left=it.filter((_,i)=>c.pl[i]<0).length;
@@ -2619,14 +2666,14 @@ let MODT=0;function renderModal(){const h=vModal();if(!h&&mod.firstElementChild&
 
 /* ================= GAMEPLAY ================= */
 const LOOK=[4200,3200,2500];
-function newCur(){const q=S.Q.list[S.Q.i];S.cur={opts:q[0]==='m'?shuffle(q[2].map((t,i)=>({t,i}))):null,si:0,ok:true,placed:q[0]==='s'?q[2].map(()=>[]):null,pl:q[0]==='s'?q[3].map(()=>-1):null,phase:'look',read:false,done:false,found:[],sel:[],selo:-1,selg:-1,bub:pick(CHEER)}}
+function newCur(){const q=S.Q.list[S.Q.i];S.cur={opts:q[0]==='m'?shuffle(q[2].map((t,i)=>({t,i}))):null,si:0,ok:true,placed:q[0]==='s'?q[2].map(()=>[]):null,pl:q[0]==='s'?q[3].map(()=>-1):null,phase:'look',read:false,done:false,found:[],sel:[],selo:-1,selg:-1,fill:q[0]==='k'?q[3].map(()=>null):null,kg:0,bub:pick(CHEER)}}
 function afterQ(){const q=S.Q.list[S.Q.i],c=S.cur;
  if(q[0]==='w'&&c.phase==='look'){const ms=S.Q.mode==='sp'?Math.max(2000,4500-S.Q.i*40):LOOK[S.Q.lvl]||3000,b=$('#lk');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(b){b.style.transition=`width ${ms}ms linear`;b.style.width='0%'}}));c.tm=setTimeout(cover,ms);if(!c.read){c.read=true;speak(q[1])}}
  else{const a=$('#ans');if(a&&!c.done)a.focus();const yq=S.Q.yr||(qMeta()&&TM[qMeta().tid]?TM[qMeta().tid].y:9);if((DB.set.read||(DB.set.rks1&&yq<=2))&&!c.read){c.read=true;readQ()}}}
 function readQ(){const q=S.Q.list[S.Q.i],c=S.cur,clean=s=>s.replace(/_+/g,' blank ').replace(/\n/g,'. ');
  const t=[q[0]==='w'?'Spell the word: '+q[1]+'.':clean(q[1])];
  if(q[0]==='m')c.opts.forEach((o,i)=>t.push((i===c.opts.length-1&&i>0?'Or: ':'')+(MARK[o.t]||o.t)+'.'));
- if(q[0]==='t'||q[0]==='g')t.push(q[2]);if(q[0]==='t'&&q[3].length>1)t.push('There are '+q[3].length+' words to find.');
+ if(q[0]==='t'||q[0]==='g')t.push(q[2]);if(q[0]==='k')t.push(q[2].join(' blank '));if(q[0]==='t'&&q[3].length>1)t.push('There are '+q[3].length+' words to find.');
  if(q[0]==='s'&&c.si<q[3].length)t.push('The word is: '+q[3][c.si][0]+'.');speak(t)}
 function startRound(tid,lvl){const t=TM[tid],p=P();
  const list=buildRound(tid,lvl);save();
@@ -2659,7 +2706,7 @@ function nextQ(){const Q=S.Q;if(!Q||S.scr!=='quiz')return;if(S.cur.tm)clearTimeo
  if(Q.mode==='ch'){if(Date.now()>=Q.end)return finishCh();let n,k=0;do{n=chQ(Q.yr)}while(k++<5&&qKey(n)===qKey(Q.list[Q.i]));Q.list.push(n);Q.meta.push(chQ.last);Q.i++;newCur();render();return}
  Q.i++;if(Q.i>=Q.list.length)return Q.mode==='fix'?finishFix():finishLvl();newCur();render()}
 const cq=()=>S.Q.list[S.Q.i];
-function hasSel(q,c){return q[0]==='m'?c.selo>=0:q[0]==='t'?c.sel.length>0:q[0]==='g'?c.selg>=0:false}
+function hasSel(q,c){return q[0]==='k'?c.fill.every(x=>x):q[0]==='m'?c.selo>=0:q[0]==='t'?c.sel.length>0:q[0]==='g'?c.selg>=0:false}
 function syncChk(){const q=cq(),c=S.cur,b=$('#qchk');if(b)b.disabled=c.done||!hasSel(q,c)}
 function selOpt(v){const c=S.cur;if(c.done)return;const n=+v;c.selo=c.selo===n?-1:n;$$('#qa .opt2').forEach(b=>{const on=+b.dataset.v===c.selo;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});sfx('click');syncChk()}
 function selTok(v){const c=S.cur;if(c.done)return;const n=+v,q=cq();if(q[3].length===1){c.sel=c.sel[0]===n?[]:[n]}else{c.sel=c.sel.includes(n)?c.sel.filter(x=>x!==n):[...c.sel,n]}
@@ -2667,11 +2714,25 @@ function selTok(v){const c=S.cur;if(c.done)return;const n=+v,q=cq();if(q[3].leng
 function selGap(v){const c=S.cur,q=cq();if(c.done)return;const n=+v;c.selg=c.selg===n?-1:n;$$('#qa .gap').forEach(b=>{const on=+b.dataset.v===c.selg;b.classList.toggle('pend',on);b.textContent=on?q[4]:'';b.setAttribute('aria-pressed',on)});sfx('click');syncChk()}
 function qCheck(){const q=cq(),c=S.cur;if(c.done||!hasSel(q,c))return;const b=$('#qchk');if(b)b.closest('.chkrow').remove();const u=$('#qa .undo');if(u)u.remove();$$('#qa .sel,#qa .pend').forEach(e=>e.classList.remove('sel','pend'));
  if(q[0]==='m')return pickOpt(String(c.selo));if(q[0]==='g')return pickGap(String(c.selg));
+ if(q[0]==='k'){const ok=q[3].every((a,i)=>c.fill[i]===a);$$('#qa .kmark').forEach(b=>b.disabled=true);$$('#qa .kg').forEach(b=>{const i=+b.dataset.v,f=c.fill[i],a=q[3][i];b.disabled=true;b.classList.remove('sel');if(f===a)b.classList.add('right');else{b.classList.add('wrong');b.innerHTML=`<s>${esc(f||'')}</s>${esc(a)}`}});
+  return answer(ok,'The answer is: '+q[2].map((p,i)=>p+(q[3][i]||'')).join(''))}
  if(q[0]==='t'){const w=q[2].split(' '),clean=i=>w[i].replace(/[.,!?"()]/g,''),ok=c.sel.length===q[3].length&&c.sel.every(i=>q[3].includes(i));
   $$('#qa .tok').forEach(e=>{const i=+e.dataset.v,t=q[3].includes(i),pk=c.sel.includes(i);e.disabled=true;e.classList.remove('sel');if(t&&pk)e.classList.add('right');else if(t)e.classList.add('right','miss');else if(pk)e.classList.add('wrong')});
   const e=$('#need');if(e)e.textContent=ok?'All found!':`${c.sel.filter(i=>q[3].includes(i)).length} of ${q[3].length} right`;
   if(q[4]&&q[4].fix){q[4].fix.forEach(([i,good])=>{const e=$(`#qa .ptoks .tok[data-v="${i}"]`);if(e)e.innerHTML=`<s>${esc(w[i])}</s><span class="pcor">${esc(good)}</span>`});return answer(ok,'Corrected: '+q[4].good,paraFix(q))}
   answer(ok,(q[3].length>1?'The answers are: ':'The answer is: ')+q[3].map(clean).join(q[3].length>1?' and ':' or '))}}
+const KNAME={'.':'full stop',',':'comma','?':'question mark','!':'exclamation mark','’':'apostrophe'};
+function kBody(q,c){const P=q[2];let h='';P.forEach((p,i)=>{h+=esc(p);if(i<q[3].length)h+=`<button class="kg${c.kg===i&&!c.done?' sel':''}${c.fill[i]?' full':''}" data-a="kg" data-v="${i}" aria-label="Gap ${i+1}${c.fill[i]?': '+KNAME[c.fill[i]]:', empty'}">${c.fill[i]?esc(c.fill[i]):''}</button>`});
+ return `<div class="ksent">${h}</div><div class="kpal" role="group" aria-label="Punctuation marks">${q[4].map((m,i)=>`<button class="kmark" data-a="km" data-v="${i}" aria-label="${KNAME[m]}">${esc(m)}</button>`).join('')}</div><p class="hint undo">Tap a gap, then tap a mark – or drag a mark into a gap. Tap a filled gap to empty it.</p>`}
+function kSync(){const q=cq(),c=S.cur;$$('#qa .kg').forEach(b=>{const i=+b.dataset.v,f=c.fill[i];b.textContent=f||'';b.classList.toggle('full',!!f);b.classList.toggle('sel',i===c.kg);b.setAttribute('aria-label',`Gap ${i+1}${f?': '+KNAME[f]:', empty'}`)});syncChk()}
+function kGap(v){const c=S.cur;if(c.done)return;const i=+v;if(c.fill[i]&&c.kg===i)c.fill[i]=null;c.kg=i;sfx('click');kSync()}
+function kPut(mi,gi){const q=cq(),c=S.cur;if(c.done)return;let i=gi!=null?gi:c.kg;if(i==null||i<0)i=c.fill.indexOf(null);if(i<0)i=0;c.fill[i]=q[4][mi];const nx=c.fill.indexOf(null,i+1),nx0=c.fill.indexOf(null);c.kg=nx>=0?nx:nx0>=0?nx0:i;sfx('click');kSync()}
+let KDR=null,KDRend=0,KDRsrc=null;
+document.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('#qa .kmark');if(!m||S.cur&&S.cur.done)return;KDR={mi:+m.dataset.v,x:e.clientX,y:e.clientY,g:null,src:m}},{passive:true});
+document.addEventListener('pointermove',e=>{if(!KDR)return;if(!KDR.g&&Math.hypot(e.clientX-KDR.x,e.clientY-KDR.y)>8){const g=KDR.src.cloneNode(true);g.className='kmark kghost';document.body.appendChild(g);KDR.g=g;try{KDR.src.releasePointerCapture(e.pointerId)}catch(_){}}
+ if(KDR.g){KDR.g.style.left=e.clientX+'px';KDR.g.style.top=e.clientY+'px';$$('#qa .kg').forEach(b=>b.classList.remove('over'));KDR.g.style.display='none';const t=document.elementFromPoint(e.clientX,e.clientY);KDR.g.style.display='';const kg=t&&t.closest&&t.closest('#qa .kg');if(kg)kg.classList.add('over');e.preventDefault&&e.cancelable&&e.preventDefault()}},{passive:false});
+document.addEventListener('pointerup',e=>{if(!KDR)return;const d=KDR;KDR=null;if(!d.g)return;d.g.remove();KDRend=Date.now();KDRsrc=d.src;$$('#qa .kg').forEach(b=>b.classList.remove('over'));const t=document.elementFromPoint(e.clientX,e.clientY),kg=t&&t.closest&&t.closest('#qa .kg');if(kg)kPut(d.mi,+kg.dataset.v)});
+document.addEventListener('pointercancel',()=>{if(KDR&&KDR.g)KDR.g.remove();KDR=null});
 function paraBody(q,c){const w=q[2].split(' '),g=q[4].good.split(' '),lines=[[]];
  w.forEach((t,i)=>{lines[lines.length-1].push(i);const nx=g[i+1];if(nx&&/[.?!][”"]?$/.test(g[i])&&/^[“"A-Z]/.test(nx))lines.push([])});
  return `<p class="need"><b>${q[3].length} to find</b><span id="need">Chosen ${c.sel.length}</span></p><div class="ptoks" role="group" aria-label="Paragraph: tap the words with mistakes">${lines.map(L=>`<p class="pline">${L.map(i=>`<button class="tok${c.sel.includes(i)?' sel':''}" data-a="tok" data-v="${i}" aria-pressed="${c.sel.includes(i)}">${esc(w[i])}</button>`).join(' ')}</p>`).join('')}</div><p class="hint undo">Tap a word to choose it. Tap it again to undo.</p>`}
@@ -2732,8 +2793,8 @@ function finishCh(){const Q=S.Q;if(!Q||Q.mode!=='ch'||Q.over)return;Q.over=true;
  S.R={ch:true,yr:Q.yr,sc,nb,lines,total,unl,good:sc>=5,title:"Time's up!",msg:'',best:Math.max(sc,best)};
  go('result');sfx(nb||unl.length?'cup':'coin');if(nb||unl.length)confetti();celebrate(unl)}
 
-function qText(q){if(q[0]==='w')return 'Spell: '+q[1];let t=String(q[1]).replace(/\n/g,' ');if(q[0]==='m')t+=' ['+q[2].join(' / ')+']';if(q[0]==='t'||q[0]==='g')t+=' — '+q[2];if(q[0]==='s')t+=' ['+q[2].join(' / ')+']';return t}
-function ansText(q){try{if(q[0]==='m')return q[2][q[3]];if(q[0]==='t'){const w=q[2].split(' ');return q[3].map(i=>w[i]).join(', ')}if(q[0]==='g'){const w=q[2].split(' ');return (MARK[q[4]]||q[4])+' after "'+w[q[3]]+'"'}if(q[0]==='s')return q[3].map(([w,c])=>w+' → '+q[2][c]).join('; ');if(q[0]==='y')return Array.isArray(q[2])?q[2].join(' or '):q[2];if(q[0]==='w')return q[1]}catch(e){}return '?'}
+function qText(q){if(q[0]==='w')return 'Spell: '+q[1];let t=String(q[1]).replace(/\n/g,' ');if(q[0]==='m')t+=' ['+q[2].join(' / ')+']';if(q[0]==='t'||q[0]==='g')t+=' — '+q[2];if(q[0]==='k')t+=' — '+q[2].join('_');if(q[0]==='s')t+=' ['+q[2].join(' / ')+']';return t}
+function ansText(q){try{if(q[0]==='k')return q[2].map((p,i)=>p+(q[3][i]||'')).join('');if(q[0]==='m')return q[2][q[3]];if(q[0]==='t'){const w=q[2].split(' ');return q[3].map(i=>w[i]).join(', ')}if(q[0]==='g'){const w=q[2].split(' ');return (MARK[q[4]]||q[4])+' after "'+w[q[3]]+'"'}if(q[0]==='s')return q[3].map(([w,c])=>w+' → '+q[2][c]).join('; ');if(q[0]==='y')return Array.isArray(q[2])?q[2].join(' or '):q[2];if(q[0]==='w')return q[1]}catch(e){}return '?'}
 const b64u=b=>{let s='';const a=new Uint8Array(b);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a};
 async function zip(str,dir){const st=new Blob([str]).stream().pipeThrough(dir?new CompressionStream('deflate-raw'):new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(st).arrayBuffer())}
@@ -2808,7 +2869,7 @@ function act(a,v,el){const p=P();
  case 'challenge':startChallenge(S.yr);break;
  case 'spstreak':startStreak(S.yr);break;
  case 'spend':finishSp();break;
- case 'opt':selOpt(v);break;case 'tok':selTok(v);break;case 'gap':selGap(v);break;case 'qchk':qCheck();break;case 'bin':if(el.getAttribute('aria-disabled')!=='true')bin(v);break;case 'unbin':unbin(v);break;case 'sortchk':sortChk();break;
+ case 'opt':selOpt(v);break;case 'tok':selTok(v);break;case 'kg':kGap(v);break;case 'km':if(!(el===KDRsrc&&Date.now()-KDRend<400))kPut(+v);break;case 'gap':selGap(v);break;case 'qchk':qCheck();break;case 'bin':if(el.getAttribute('aria-disabled')!=='true')bin(v);break;case 'unbin':unbin(v);break;case 'sortchk':sortChk();break;
  case 'next':nextQ();break;case 'cover':cover();break;
  case 'hear':speak(cq()[1]);break;case 'key':oskKey(v);break;case 'osktog':{const on=oskOn();DB.set.osk=on?'off':'on';save();const inp=$('#ans'),val=inp?inp.value:'';render();const n=$('#ans');if(n){n.value=val;n.focus({preventScroll:true})}break}case 'osk':DB.set.osk=v;save();renderModal();break;case 'read':readQ();break;
  case 'quit':save();go(S.Q&&S.Q.mode==='fix'?'home':'year');break;

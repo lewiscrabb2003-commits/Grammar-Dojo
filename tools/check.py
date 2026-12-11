@@ -16,6 +16,7 @@ CHECK_JS = r'''()=>{const {GEN,TM,Y,TIP,IT,ITM,AN,hero,HAT,EYE,NECK,HELD,PET,BG}
   else if(t==='g'){const w=q[2].split(' ');if(!(q[3]>=0&&q[3]<w.length))bad.push(id+l+' gap index: '+J)}
   else if(t==='s'){if(!q[3].length||q[3].some(([w,c])=>!(c>=0&&c<q[2].length)))bad.push(id+l+' sort: '+J)}
   else if(t==='y'){if(q[2]==null||q[2]==='')bad.push(id+l+' typed answer: '+J)}
+  else if(t==='k'){if(q[2].length!==q[3].length+1||!q[3].every(a=>q[4].includes(a))||/[.,?!]$/.test(q[2][q[2].length-2]||'')&&q[3][q[3].length-1])bad.push(id+l+' fill-gap: '+J)}
   else if(t!=='w')bad.push(id+l+' unknown type: '+J)};
  let n=0;Y.forEach(y=>y.t.forEach(t=>{if(!TIP[t.id])bad.push(t.id+' has no tip');
   for(let l=0;l<3;l++){(t.q[l]||[]).forEach(q=>{val(t.id,l,q);n++});
