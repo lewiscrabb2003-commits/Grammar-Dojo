@@ -294,8 +294,16 @@ label.btn{cursor:pointer}
 .gap{width:36px;height:58px}
 .need{margin:0}
 .fb2{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;font:800 22px/1.2 'Baloo 2','Baloo fb',system-ui,sans-serif}
-.toks.para{gap:6px 3px;line-height:1.2}.toks.para .tok{font-size:21px;padding:5px 7px;min-height:0;border-width:2px;border-radius:9px;box-shadow:none;font-weight:600}@media (max-width:700px){.toks.para .tok{font-size:18px;padding:4px 5px}}
-.pfix{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;text-align:left}.pfix p,.pfix ul{margin:0}.plab{font-weight:800}.ptext{font-size:19px;line-height:1.55;background:#fff;border-radius:12px;padding:8px 12px;color:var(--ink)}.ptext mark{background:#ffd34d;border-radius:5px;padding:0 3px;color:inherit;font-weight:800}.pnotes{padding-left:20px;font-size:16px;line-height:1.45}.pnotes s{text-decoration-thickness:2px}
+.ptoks{margin-top:14px;background:#fffdf7;border:3px solid var(--line);border-radius:16px;padding:16px 20px;max-width:46em;font-size:clamp(20px,2.4vw,25px);text-align:left}
+.pline{margin:0 0 4px;line-height:2;word-spacing:.05em}
+.ptoks .tok{font:500 1em/1.25 Lexend,'Lexend fb',system-ui,sans-serif;letter-spacing:.01em;padding:4px 3px;margin:0 -1px;border:0;border-radius:7px;background:transparent;box-shadow:none;color:var(--ink);text-decoration:none}
+.ptoks .tok:hover:not(:disabled){background:#fff1cc}
+.ptoks .tok:focus-visible{outline:3px solid #1c7ed6;outline-offset:1px}
+.ptoks .tok.sel{background:#d0ebff!important;color:#0b4a8a;text-decoration:underline solid #1c7ed6 3px;transform:none}
+.ptoks .tok.right{background:#c9f2d1!important;text-decoration:none}.ptoks .tok.wrong{background:#ffd8c2!important;text-decoration:line-through 2px}
+.ptoks .tok.miss{outline:3px dashed var(--good);outline-offset:1px}
+.ptoks .tok s{opacity:.6;margin-right:6px;text-decoration-thickness:2px}.pcor{font-weight:800;color:#1b6b33}
+.pfix{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;text-align:left}.pfix p,.pfix ul{margin:0}.plab{font-weight:800;font-size:18px}.pnotes{padding-left:22px;font-size:18px;line-height:1.6}.pnotes s{text-decoration-thickness:2px}
 .spfix{flex:1 1 100%;display:flex;flex-direction:column;gap:2px}.spfix p{margin:0}.spyou{font-size:18px;font-weight:700}.spyou s{text-decoration-thickness:3px}.splab{font-size:18px}.spw{font-size:44px;letter-spacing:.06em;line-height:1.15;word-break:break-word}.spw mark{background:#ffd34d;color:inherit;border-radius:6px;padding:0 2px;box-shadow:inset 0 -4px 0 #e0a800}.spnote{font-size:15px;font-weight:600}
 .fb2.no{background:#ffe1cf;border:3px solid var(--ink);border-radius:20px;padding:10px 12px 10px 18px}
 .scorepill{display:inline-flex;align-items:center;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:99px;padding:2px 12px 2px 6px}
@@ -2514,6 +2522,7 @@ function vQuiz(){const Q=S.Q,c=S.cur,q=Q.list[Q.i],p=P(),t=Q.mode==='lvl'?TM[Q.t
  let body='';
  const CK=true;const ckRow=()=>CK?`<div class="chkrow"><button class="btn red big" id="qchk" data-a="qchk"${c.done||!hasSel(q,c)?' disabled':''}>${IC.check}Check</button></div>`:'';
  if(q[0]==='m'){const n=c.opts.length;body=`<div class="opts2 n${n}">${c.opts.map((o,k)=>`<button class="opt2${o.t.length<2?' mark':''}${k===2?' lt':''}${CK&&c.selo===o.i?' sel':''}" style="--oc:${OC[k%4]};--i:${k}" data-a="opt" data-v="${o.i}" aria-pressed="${CK&&c.selo===o.i}"><svg viewBox="0 0 24 24" class="shp" aria-hidden="true">${SH[k%4]}</svg><span>${esc(o.t)}</span></button>`).join('')}</div>${ckRow()}`}
+ else if(q[0]==='t'&&q[4]&&q[4].fix)body=paraBody(q,c)+ckRow();
  else if(q[0]==='t')body=(q[3].length>1?`<p class="need"><b>${q[3].length} to find</b><span id="need">${CK?`Chosen ${c.sel.length}`:`Found 0 of ${q[3].length}`}</span></p>`:'')+`<div class="toks${q[4]&&q[4].fix?' para':''}">${q[2].split(' ').map((w,i)=>`<button class="tok${CK&&c.sel.includes(i)?' sel':''}" style="--i:${i}" data-a="tok" data-v="${i}" aria-pressed="${CK&&c.sel.includes(i)}">${esc(w)}</button>`).join('')}</div>${CK?'<p class="hint undo">Tap a word again to undo it.</p>':''}${ckRow()}`;
  else if(q[0]==='g'){const w=q[2].split(' ');body=`<div class="toks">${w.map((x,i)=>`<span class="w">${esc(x)}</span>${i<w.length-1||!/[.?!]$/.test(x)?`<button class="gap${CK&&c.selg===i?' pend':''}" data-a="gap" data-v="${i}" aria-label="Put the ${MARK[q[4]]} after ${esc(x)}" aria-pressed="${CK&&c.selg===i}">${CK&&c.selg===i?esc(q[4]):''}</button>`:''}`).join('')}</div>${CK?'<p class="hint undo">Tap a gap again to undo it.</p>':''}${ckRow()}`}
  else if(q[0]==='s'){const it=q[3],nx=it.findIndex((_,i)=>c.pl[i]<0),left=it.filter((_,i)=>c.pl[i]<0).length;
@@ -2661,11 +2670,15 @@ function qCheck(){const q=cq(),c=S.cur;if(c.done||!hasSel(q,c))return;const b=$(
  if(q[0]==='t'){const w=q[2].split(' '),clean=i=>w[i].replace(/[.,!?"()]/g,''),ok=c.sel.length===q[3].length&&c.sel.every(i=>q[3].includes(i));
   $$('#qa .tok').forEach(e=>{const i=+e.dataset.v,t=q[3].includes(i),pk=c.sel.includes(i);e.disabled=true;e.classList.remove('sel');if(t&&pk)e.classList.add('right');else if(t)e.classList.add('right','miss');else if(pk)e.classList.add('wrong')});
   const e=$('#need');if(e)e.textContent=ok?'All found!':`${c.sel.filter(i=>q[3].includes(i)).length} of ${q[3].length} right`;
-  if(q[4]&&q[4].fix)return answer(ok,'Corrected: '+q[4].good,paraFix(q));
+  if(q[4]&&q[4].fix){q[4].fix.forEach(([i,good])=>{const e=$(`#qa .ptoks .tok[data-v="${i}"]`);if(e)e.innerHTML=`<s>${esc(w[i])}</s><span class="pcor">${esc(good)}</span>`});return answer(ok,'Corrected: '+q[4].good,paraFix(q))}
   answer(ok,(q[3].length>1?'The answers are: ':'The answer is: ')+q[3].map(clean).join(q[3].length>1?' and ':' or '))}}
+function paraBody(q,c){const w=q[2].split(' '),g=q[4].good.split(' '),lines=[[]];
+ w.forEach((t,i)=>{lines[lines.length-1].push(i);const nx=g[i+1];if(nx&&/[.?!][”"]?$/.test(g[i])&&/^[“"A-Z]/.test(nx))lines.push([])});
+ return `<p class="need"><b>${q[3].length} to find</b><span id="need">Chosen ${c.sel.length}</span></p><div class="ptoks" role="group" aria-label="Paragraph: tap the words with mistakes">${lines.map(L=>`<p class="pline">${L.map(i=>`<button class="tok${c.sel.includes(i)?' sel':''}" data-a="tok" data-v="${i}" aria-pressed="${c.sel.includes(i)}">${esc(w[i])}</button>`).join(' ')}</p>`).join('')}</div><p class="hint undo">Tap a word to choose it. Tap it again to undo.</p>`}
+const ok0=q=>`The ${q[3].length} mistakes are shown in green in the paragraph:`;
 function paraFix(q){const w=q[2].split(' '),fx=q[4].fix,m={};fx.forEach(([i,ok])=>m[i]=ok);
  const para=w.map((t,i)=>i in m?`<mark>${esc(m[i])}</mark>`:esc(t)).join(' ');
- return `<div class="pfix"><p class="plab">The correct paragraph:</p><p class="ptext">${para}</p><ul class="pnotes">${fx.map(([i,ok,n])=>`<li><s>${esc(w[i])}</s> → <b>${esc(ok)}</b> – ${esc(n)}</li>`).join('')}</ul></div>`}
+ return `<div class="pfix"><p class="plab">${ok0(q)}</p><ul class="pnotes">${fx.map(([i,ok,n])=>`<li><s>${esc(w[i])}</s> → <b>${esc(ok)}</b> – ${esc(n)}</li>`).join('')}</ul></div>`}
 function pickOpt(v){const q=cq();if(S.cur.done)return;$$('#qa .opt2').forEach(b=>{b.disabled=true;if(+b.dataset.v===q[3])b.classList.add('right');else if(b.dataset.v===v)b.classList.add('wrong');else b.classList.add('dim')});answer(+v===q[3],'The answer is: '+q[2][q[3]])}
 function pickTok(v){const q=cq(),c=S.cur;if(c.done)return;const w=q[2].split(' '),n=+v,clean=i=>w[i].replace(/[.,!?"()]/g,'');
  const finish=ok=>{$$('#qa .tok').forEach(b=>{b.disabled=true;if(q[3].includes(+b.dataset.v))b.classList.add('right');else if(b.dataset.v===v)b.classList.add('wrong')});
