@@ -1682,7 +1682,7 @@ const TAPX={
   shuffle(slots.slice()).sort((a,b)=>D[toks[a].t]-D[toks[b].t]).forEach(i=>{if(pick.length<k&&!pick.includes(i))pick.push(i)});
   pick.sort((a,b)=>a-b);
   const words=toks.map((w,i)=>pick.includes(i)?w.bad:w.ok);
-  return ['t',`Find the ${pick.length} punctuation mistakes.`,words.join(' '),pick,{fix:pick.map(i=>[i,toks[i].ok,NOTE[toks[i].t]]),good:toks.map(w=>w.ok).join(' ')}]};
+  return ['t',`Find the ${pick.length} mistakes with capital letters or punctuation.`,words.join(' '),pick,{fix:pick.map(i=>[i,toks[i].ok,NOTE[toks[i].t]]),good:toks.map(w=>w.ok).join(' ')}]};
  [3,4,5,6].forEach(y=>{const id='y'+y+'p';GEN[id]=[0,1,2].map(l=>()=>make(y,l));
   const t={id,n:'Paragraph check',s:'Punctuation',o:`Proofread a ${y===3?'3–4':y===4?'4–5':'5–7'} sentence paragraph and find the punctuation mistakes.`,q:[[],[],[]],y,rl:[3,4,5]};
   Y.find(v=>v.y===y).t.push(t);TM[id]=t});
