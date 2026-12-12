@@ -2585,7 +2585,8 @@ function tcPupilProf(pp){return pp.pid&&DB.profiles.find(p=>p.id===pp.pid)}
 function tcPwText(pp){return pp.pic?pp.pic.map(i=>TCPICS[i]).join(' '):pp.pw}
 function tcPwSay(pp){return pp.pic?pp.pic.map(i=>TCPICN[i]).join(', '):pp.pw}
 function tcNames(txt){return txt.split(/\r?\n/).map(l=>l.split(/[,\t;]/)[0].replace(/^["']|["']$/g,'').trim()).filter(x=>x&&!/^(name|first ?name|pupil|forename|legal forename)$/i.test(x)).map(x=>x.slice(0,30))}
-const tcOK=()=>authOn()&&!!SESS;
+const TCON=/\/preview\//.test(location.pathname)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const tcOK=()=>TCON&&authOn()&&!!SESS;
 
 function vClasses(){
  if(!tcOK())return `<div class="card"><h2>Classes</h2><p>Please sign in to the Teacher area first.</p><button class="btn" data-a="teacher">Teacher area</button></div>`;
@@ -2637,7 +2638,7 @@ function tcAct(a,v){const T=tcData();
  if(a==='tcDelClass'){if(S.arm!=='tc'+v){S.arm='tc'+v;render();return}S.arm='';T.classes=T.classes.filter(c=>c.id!==v);T.sel=T.classes[0]?T.classes[0].id:null;save();render();toast('Class deleted');return}
  if(a==='tcCards')return tcPrint('cards');
  if(a==='tcList')return tcPrint('list');
- if(a==='plogin'){S.pl={step:'code',code:'',u:'',pic:[]};go('plogin');return}
+ if(a==='plogin'){if(!TCON)return;S.pl={step:'code',code:'',u:'',pic:[]};go('plogin');return}
  if(a==='plBack'){if(!S.pl||S.pl.step==='code'){S.pl=null;go('profiles')}else{S.pl={step:'code',code:S.pl.code,u:'',pic:[]};render()}return}
  if(a==='plPic'){const st=S.pl;if(!st||st.pic.length>=3)return;st.pic.push(+v);st.err='';sfx('click');
   if(st.pic.length===3){const [c,pp]=tcFind(st.u);if(pp&&pp.pic&&pp.pic.every((x,i)=>x===st.pic[i])){render();setTimeout(()=>plDone(c,pp),350);return}st.err='Those pictures are not right. Try again!';st.pic=[];sfx('no')}render();return}
@@ -2657,7 +2658,7 @@ function vProfiles(){
  return `<section class="intro"><div><h1>Grammar Dojo</h1><p class="lead">Grammar, punctuation and spelling training for Years 1 to 6.</p></div><div class="trio">${demo.map(([c,w],i)=>hero(c,w,{cls:'bob',style:`animation-delay:${i*.35}s`})).join('')}</div></section>
  <div class="card"><h2>Who's training today?</h2><div class="plist">${DB.profiles.map((p,i)=>{const nc=Object.values(p.cups||{}).reduce((a,c)=>a+(+c||0),0);return `<button style="--i:${i}" class="pbtn" data-a="pick" data-v="${p.id}"><span class="pstage">${hero(p.char,{...p.wear,bg:p.wear.bg||'bg_dojo'})}</span><span class="pname">${esc(p.name)}</span><span class="pmeta"><span>${cup(nc?3:0,20)}${nc}</span><span>${IC.coin}${nf(p.coins)}</span></span></button>`}).join('')}<button class="pbtn add" data-a="newp"><span class="pstage"><span class="plus" aria-hidden="true">+</span></span><span class="pname">New ninja</span><span class="pmeta"><span>Make your ninja</span></span></button></div></div>
  ${qrOn()?`<div class="card qrcard"><button class="qrbtn" data-a="qrbig" aria-label="Show the QR code bigger">${QRSVG}</button><div><h2>Scan to play</h2><p>Children can point a tablet or phone camera at this code to open the game straight away.</p><p class="qrurl">grammardojo.co.uk/play</p><button class="btn sm" data-a="qrbig">Show it big</button><p class="hint">Only you can see this because you are signed in as a teacher.</p></div></div>`:''}
- ${DB.tc&&DB.tc.classes.length?`<div class="card plcta"><h2>Got a login card?</h2><button class="btn red big" data-a="plogin">Pupil login</button></div>`:''}
+ ${TCON&&DB.tc&&DB.tc.classes.length?`<div class="card plcta"><h2>Got a login card?</h2><button class="btn red big" data-a="plogin">Pupil login</button></div>`:''}
  <p class="row cen"><button class="link" data-a="movein">Got a progress code?</button><button class="link" data-a="teacher">Teacher area</button></p>`}
 const SEAI=()=>IT.filter(i=>i.season&&i.p>0&&inSeason(i)).sort((a,b)=>a.p-b.p).map(i=>i.id);
 const SEAN=()=>({11:'Christmas',9:'Halloween',0:'Winter',5:'Summer',6:'Summer',7:'Summer'})[new Date().getMonth()]||'Seasonal';
@@ -2763,7 +2764,7 @@ const tg=(k,l)=>`<label class="tg"><input type="checkbox" data-s="${k}"${DB.set[
  if(m==='acct'){loadSess();h=`<h2>Teacher account</h2><p>Signed in as <b>${esc(SESS?SESS.email:'')}</b>${SESS&&SESS.rem?'':' (until this browser closes)'}</p><div class="row"><button class="btn red" data-a="teacher">Teacher area</button><button class="btn plain" data-a="signout">Sign out</button><button class="btn plain" data-a="close">Close</button></div>`}
  if(m==='pin')h=`<h2>Teacher area</h2><p>Enter the 4-digit teacher PIN.</p><div class="pindots" aria-label="${S.pin.length} digits entered">${[0,1,2,3].map(i=>`<i class="${i<S.pin.length?'f':''}"></i>`).join('')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,'C',0,'←'].map(d=>`<button class="btn plain" data-a="pin" data-v="${d}">${d}</button>`).join('')}</div><button class="btn" data-a="close">Cancel</button>`;
  if(m==='teach'){const tg=(k,l)=>`<label class="tg"><input type="checkbox" data-s="${k}"${DB.set[k]?' checked':''}>${l}</label>`;
-  h=`<h2>Teacher area</h2>${authOn()&&SESS?`<p class="hint">Signed in as <b>${esc(SESS.email)}</b> · <button class="link" data-a="signout">Sign out</button></p>`:''}${authOn()&&SESS?`<div class="tcpromo"><button class="btn red" data-a="classes">Classes &amp; pupil logins</button><span class="hint">Test version – set up classes, make logins and print cards.</span></div>`:''}<div class="row"><button class="btn" data-a="report">Class report</button><button class="btn plain" data-a="flags">${IC.flag}Reported questions${(DB.flags||[]).length?` (${DB.flags.length})`:''}</button></div>${tg('shop','Item shop is open')}${tg('all','Unlock every level (for demonstrating)')}${tg('obj','Show curriculum objectives on topics')}
+  h=`<h2>Teacher area</h2>${authOn()&&SESS?`<p class="hint">Signed in as <b>${esc(SESS.email)}</b> · <button class="link" data-a="signout">Sign out</button></p>`:''}${TCON&&authOn()&&SESS?`<div class="tcpromo"><button class="btn red" data-a="classes">Classes &amp; pupil logins</button><span class="hint">Test version – set up classes, make logins and print cards.</span></div>`:''}<div class="row"><button class="btn" data-a="report">Class report</button><button class="btn plain" data-a="flags">${IC.flag}Reported questions${(DB.flags||[]).length?` (${DB.flags.length})`:''}</button></div>${tg('shop','Item shop is open')}${tg('all','Unlock every level (for demonstrating)')}${tg('obj','Show curriculum objectives on topics')}
   <h3 style="margin-top:18px">Give coins</h3><div class="row"><span>Whole class:</span>${[10,20,50].map(n=>`<button class="btn sm" data-a="gift" data-v="all:${n}">+${n}</button>`).join('')}</div>
   <div class="tlist">${DB.profiles.length?DB.profiles.map(p=>`<div class="trp"><b>${esc(p.name)} · ${p.coins} coins</b>${[10,50].map(n=>`<button class="btn sm plain" data-a="gift" data-v="${p.id}:${n}">+${n}</button>`).join('')}<button class="btn sm plain" data-a="reset" data-v="${p.id}">${S.arm==='r'+p.id?'Tap to confirm':'Reset'}</button><button class="btn sm plain" data-a="del" data-v="${p.id}">${S.arm==='d'+p.id?'Tap to confirm':'Delete'}</button></div>`).join(''):'<p class="hint">No players yet.</p>'}</div>
   ${authOn()?'':`<h3>Change PIN</h3><form data-f="newpin" class="row"><input class="field" id="np" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4 digits" aria-label="New PIN" style="width:140px"><button class="btn sm">Save PIN</button></form>`}
@@ -2778,7 +2779,7 @@ function render(){
  if(!P()&&!['profiles','classes','plogin'].includes(S.scr))S.scr='profiles';
  setTrack(trackFor(S.scr));
  bar.innerHTML=vBar();coinTick();
- app.innerHTML=S.scr==='classes'?vClasses():S.scr==='plogin'?vPLogin():S.scr==='profiles'?vProfiles():S.scr==='home'?vHome():S.scr==='year'?vYear():S.scr==='quiz'?vQuiz():S.scr==='result'?vResult():S.scr==='ward'?vWard(0):vWard(1);
+ app.innerHTML=TCON&&S.scr==='classes'?vClasses():TCON&&S.scr==='plogin'?vPLogin():S.scr==='profiles'?vProfiles():S.scr==='home'?vHome():S.scr==='year'?vYear():S.scr==='quiz'?vQuiz():S.scr==='result'?vResult():S.scr==='ward'?vWard(0):vWard(1);
  renderModal();fitSvgs();
  if(S.scr==='quiz')afterQ();
  if(S.scr==='result'&&fresh&&!RM()){const e=$('#ctot');if(e){const n=+e.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/900);e.textContent=Math.round(n*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};e.textContent='0';setTimeout(()=>requestAnimationFrame(f),250)}}}
