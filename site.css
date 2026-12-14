@@ -3,6 +3,9 @@
    PICTURE: the ninja line-up on the dojo floor
    COLOUR and TYPE: paper cream, dojo red, wood, trophy gold; Baloo 2 + Lexend
    LAYOUT: red bar, big hero with line-up, banded sections, footer */
+/* Fonts: Baloo 2 – Copyright 2019 The Baloo 2 Project Authors (github.com/EkType/Baloo2). Lexend – Copyright 2018 The Lexend Project Authors (github.com/googlefonts/lexend), Reserved Font Name “RevReading Lexend”. Both under the SIL Open Font License 1.1 – licence files are in /fonts/. */
+@font-face{font-family:'Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/baloo2.woff) format('woff')}
+@font-face{font-family:'Lexend';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/lexend.woff) format('woff')}
 :root{color-scheme:light;--wall:#f6e7cc;--paper:#fff8ec;--card:#fffdf8;--ink:#2a1b12;--soft:#6b5444;--red:#d23a2c;--gold:#f3b419;--wood:#b9773f;--line:#e7d3b3}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
@@ -65,7 +68,7 @@ a{color:#1d4fa8}
 .toc a{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:4px 14px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
 .yblock{margin:22px 0;border:3px solid var(--ink);border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 6px 0 var(--ink)}
 .yh{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--yc);border-bottom:3px solid var(--ink)}
-.yh h3{margin:0;font-size:28px}.yh small{font:600 15px Lexend,system-ui,sans-serif;color:var(--soft)}
+.yh h3{margin:0;font-size:28px}.yh small{font:600 15px Lexend,system-ui,sans-serif;color:#4f3a2c}
 .yh .beltic{width:90px}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{text-align:left;padding:10px 14px;border-bottom:2px solid var(--line);vertical-align:top}
@@ -80,3 +83,12 @@ footer nav{display:flex;gap:16px}footer a{color:#fff}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .logo{gap:10px;text-shadow:0 2px 0 #2a1b12}.logo svg{flex:none;filter:drop-shadow(0 2px 0 #2a1b12)}
+
+/* information pages (14 Dec 2026) */
+.skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+.note,.kid{border:3px solid var(--ink);border-radius:18px;padding:6px 22px 14px;margin:22px 0;background:#fff}
+.kid{background:#e8f6e9}
+.note h2,.kid h2{font-size:clamp(22px,2.6vw,28px);margin:12px 0 4px}
+footer nav{flex-wrap:wrap}
+footer .fsm{font-size:14px;opacity:.9}
