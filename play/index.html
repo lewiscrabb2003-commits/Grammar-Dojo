@@ -1788,7 +1788,7 @@ const TAPX={
   ()=>one2([list2,list2,()=>T('Tap the words that need capital letters.',P(CAP2)),
    ()=>{const [a,b,c,e]=P(LIST),cw=c.split(' ');return M('Which sentence uses a comma correctly?',`${a} ${b}, ${c}${e}`,[`${a}, ${b} ${c}${e}`,`${a} ${b} ${cw[0]}, ${cw.slice(1).join(' ')}${e}`])}]),
   ()=>one2([gold3,gold3,()=>T('Tap the words that need capital letters.',P(CAP3)),
-   ()=>{const [p,a]=P(GOLD),plain=full(p,a.map((x,i)=>i?x:'')),w=plain.replace(/[.,?!]/g,'').split(' '),bad=(p[0].split(' ').pop()+p[1].split(' ')[0]);return M(`Which word is missing an apostrophe?\n${plain}`,bad,N(w.filter(x=>x!==bad&&x.length>2),2))}])];
+   ()=>{const [p,a]=P(GOLD),plain=full(p,a.map((x,i)=>i?x:'')),w=plain.replace(/[.,?!]/g,'').split(' '),bad=(p[0].split(' ').pop()+p[1].split(' ')[0]);return M(`Which word is missing an apostrophe?\n${plain}`,bad,N([...new Set(w.filter(x=>x.toLowerCase()!==bad.toLowerCase()&&x.length>2))],2))}])];
  const t={id:'y3f',n:'Punctuation',s:'Punctuation',o:'Capital letters, full stops, question marks, exclamation marks, commas in lists and apostrophes.',q:[[],[],[]],y:3};
  const yr=Y.find(v=>v.y===3),i=yr.t.findIndex(x=>x.id==='y3d');yr.t.splice(i+1,0,t);TM.y3f=t;
 })();
@@ -1950,6 +1950,30 @@ AN.deer={f:'#6b4126',h:'#c47a3e',eye:'i',ir:'#4a2a14',ex:[82,118],ey:86,m:[100,1
  +nose(100,108,9)+`<ellipse cx="66" cy="110" rx="8" ry="5" fill="#ff8fa8" fill-opacity=".55" stroke="none"/><ellipse cx="134" cy="110" rx="8" ry="5" fill="#ff8fa8" fill-opacity=".55" stroke="none"/>`
  +jaw('M148 104 C142 128 124 142 100 142')+daisy(140,46,1.3)};
 CHARS.push({id:'deer',n:'Daisy the Deer',p:700});
+}
+
+/* ---- Boorman the Buffalo ---- */
+{
+const K=INK;
+const jaw=(d,w=6.5)=>`<path d="${d}" fill="none" stroke-width="${w}" stroke-linecap="round"/>`;
+const sh=(d,c)=>`<path d="${d}" fill="${c}" stroke="none"/>`;
+const mir=d=>d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g,(m,x,y)=>`${+(200-x).toFixed(1)} ${y}`);
+const pair=(d,c,extra='')=>`<path d="${d} ${mir(d)}" fill="${c}"${extra}/>`;
+const ring=(cx,cy,R,n,r,c,a0,a1)=>{let o='',p='';for(let i=0;i<n;i++){const a=(a0+(a1-a0)*i/(n-1))*Math.PI/180,x=(cx+R*Math.cos(a)).toFixed(1),y=(cy+R*Math.sin(a)).toFixed(1);o+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;p+=`<circle cx="${x}" cy="${y}" r="${r-2.2}" fill="${c}" stroke="none"/>`}return o+`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${c}" stroke="none"/>`+p};
+const H='#6a4429',M='#3f2817',S='#8a6046';
+AN.buffalo={f:'#2e1d12',h:'#6a4429',eye:'i',ir:'#3a2414',ex:[82,118],ey:90,m:[100,128],gl:[70,62],hy:-6,cheek:false,
+ back:`<path d="M136 206 C152 210 160 200 160 188" fill="none" stroke-width="8"/><path d="M136 206 C152 210 160 200 160 188" fill="none" stroke="${H}" stroke-width="3"/><path d="M160 190 C152 182 154 170 162 166 C170 170 172 182 164 192Z" fill="${M}"/>`,
+ head:pair('M60 72 C42 76 26 70 22 50 C20 40 24 32 30 28 C30 42 36 56 58 60Z','#f1e7d0')+pair('M30 28 C24 32 20 40 22 50 C26 46 28 40 33 36Z',M)
+ +pair('M58 84 C46 80 34 82 30 88 C36 96 48 98 60 94Z',H)
+ +`<path d="M100 44 C134 44 152 66 152 96 C152 126 130 146 100 146 C70 146 48 126 48 96 C48 66 66 44 100 44Z" fill="${H}"/>`
+ +sh('M140 62 C152 78 154 102 146 124 C146 104 142 86 130 70Z','#573620')
+ +ring(100,62,26,8,13,M,180,360)
+ +`<path d="M70 118 C70 104 130 104 130 118 C130 136 118 146 100 146 C82 146 70 136 70 118Z" fill="${S}"/>`
+ +`<ellipse cx="88" cy="118" rx="5" ry="6.5" fill="${K}" stroke="none"/><ellipse cx="112" cy="118" rx="5" ry="6.5" fill="${K}" stroke="none"/>`
+ +`<path d="M84 144 C86 158 94 164 100 164 C106 164 114 158 116 144Z" fill="${M}"/>`
+ +`<ellipse cx="64" cy="112" rx="8" ry="5" fill="#ff8fa8" fill-opacity=".45" stroke="none"/><ellipse cx="136" cy="112" rx="8" ry="5" fill="#ff8fa8" fill-opacity=".45" stroke="none"/>`
+ +jaw('M150 108 C144 132 126 146 100 146')};
+CHARS.push({id:'buffalo',n:'Boorman the Buffalo',p:800});
 }
 
 CHARS.forEach(c=>CHM[c.id]=c);
