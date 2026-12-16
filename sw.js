@@ -1,5 +1,5 @@
 // Grammar Dojo offline support. Bump VERSION whenever files change.
-const VERSION = 'gd-2026-12-16-tap';
+const VERSION = 'gd-2026-12-16-v3';
 const CORE = ['./', 'index.html', 'teachers.html', 'privacy.html', 'terms.html', 'accessibility.html', 'credits.html', 'site.css', 'fonts/baloo2.woff', 'fonts/lexend.woff', 'play/', 'play/index.html', 'manifest.webmanifest', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
