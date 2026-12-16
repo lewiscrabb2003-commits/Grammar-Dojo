@@ -21,9 +21,9 @@ a{color:#1d4fa8}
 .logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 clamp(20px,2.6vw,28px)/1 'Baloo 2',system-ui,sans-serif;margin-right:auto;white-space:nowrap}
 .bar nav{display:flex;gap:4px}
 .bar nav a{color:#fff;text-decoration:none;font:700 17px 'Baloo 2',system-ui,sans-serif;padding:8px 12px;border-radius:10px}
-.bar nav a[aria-current=page],.bar nav a:hover{background:#0002}
+.bar nav a[aria-current=page]{background:#0002}@media (hover:hover) and (pointer:fine){.bar nav a:hover{background:#0002}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 19px/1.1 'Baloo 2',system-ui,sans-serif;min-height:48px;padding:10px 22px;border-radius:14px;border:3px solid var(--ink);background:var(--gold);color:var(--ink);box-shadow:0 4px 0 var(--ink);text-decoration:none;cursor:pointer;transition:transform .15s}
-.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+@media (hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-2px)}}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .btn.big{min-height:62px;font-size:22px;padding:10px 30px}.btn.red{background:var(--red);color:#fff}.btn.plain{background:#fff}
 .btn.play{min-height:44px;padding:6px 18px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -53,7 +53,7 @@ a{color:#1d4fa8}
 @media(max-width:1000px){.ygrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:520px){.ygrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ycard{position:relative;display:grid;gap:6px;padding:16px;border:3px solid var(--ink);border-radius:22px;background:var(--yc);box-shadow:0 6px 0 var(--ink);color:var(--ink);text-decoration:none;transition:transform .15s}
-.ycard:hover{transform:translateY(-4px)}
+@media (hover:hover) and (pointer:fine){.ycard:hover{transform:translateY(-4px)}}
 .ycard b{font:800 32px/1 'Baloo 2',system-ui,sans-serif}.ycard .tc{font-weight:600}
 .ks{justify-self:start;font:700 13px Lexend,system-ui,sans-serif;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:1px 10px}
 .beltic{width:min(100%,140px);height:auto}
@@ -92,3 +92,12 @@ footer nav{display:flex;gap:16px}footer a{color:#fff}
 .note h2,.kid h2{font-size:clamp(22px,2.6vw,28px);margin:12px 0 4px}
 footer nav{flex-wrap:wrap}
 footer .fsm{font-size:14px;opacity:.9}
+
+/* comfort layer: smooth on laptops, clean on tablets */
+:root{--silk:cubic-bezier(.22,1,.36,1)}
+.btn,.ycard,.bar nav a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn,.ycard{transition:transform .24s var(--silk),box-shadow .24s var(--silk),filter .24s}
+.bar nav a{transition:background-color .2s}
+@media (hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--ink);filter:brightness(1.03)}.ycard:hover{transform:translateY(-2px);box-shadow:0 8px 0 var(--ink);filter:brightness(1.03)}}
+.btn:active,.ycard:active{transition-duration:.07s}
+.ycard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
