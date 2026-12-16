@@ -80,6 +80,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 footer nav{display:flex;gap:16px}footer a{color:#fff}
 @media(max-width:860px){.herogrid,.install{grid-template-columns:1fr}.herotext{padding-bottom:0}.lineup{margin-top:10px}.hero::after{height:90px}}
 @media(max-width:600px){.bar nav{display:none}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 14px 3px 8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}}
+/* tap a home-page character */
+.lineup .ch{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tbody{display:block;transform-origin:50% 100%}
+.ch.t0 .tbody{animation:thop .8s cubic-bezier(.22,1,.36,1)}
+.ch.t1 .tbody{animation:tspin .9s cubic-bezier(.22,1,.36,1);transform-origin:50% 60%}
+.ch.t2 .tbody{animation:twig .75s ease-in-out}
+@keyframes thop{18%{transform:translateY(4px) scale(1.08,.9)}45%{transform:translateY(-30px) scale(.95,1.06) rotate(-7deg)}70%{transform:translateY(0) scale(1.06,.94)}85%{transform:translateY(-6px)}}
+@keyframes tspin{25%{transform:translateY(-22px) scale(1.04)}75%{transform:translateY(-22px) rotate(360deg)}100%{transform:rotate(360deg)}}
+@keyframes twig{15%{transform:rotate(-10deg)}35%{transform:rotate(9deg)}55%{transform:rotate(-7deg)}75%{transform:rotate(4deg)}}
+.tsay{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#fff;border:2.5px solid #2a1b12;border-radius:14px;padding:3px 9px;font:800 15px/1.2 'Baloo 2','Baloo fb',system-ui,sans-serif;color:#2a1b12;white-space:nowrap;box-shadow:0 2px 0 #2a1b12;pointer-events:none;z-index:3;animation:tsay 1.5s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes tsay{0%{opacity:0;transform:translate(-50%,8px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px)}}
+.tstar{position:absolute;left:50%;top:40%;font-size:18px;color:#f3b419;text-shadow:0 1px 0 #2a1b12;pointer-events:none;animation:tstar .8s ease-out forwards}
+@keyframes tstar{from{opacity:1;transform:translate(-50%,0) scale(.6)}to{opacity:0;transform:translate(calc(-50% + var(--x)),var(--y)) scale(1.1) rotate(90deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .logo{gap:10px;text-shadow:0 2px 0 #2a1b12}.logo svg{flex:none;filter:drop-shadow(0 2px 0 #2a1b12)}
